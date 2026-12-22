@@ -1,0 +1,14 @@
+{
+  "name": "aegis-7-saas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check server.mjs",
+    "test": "node --test dispute-strategy.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
