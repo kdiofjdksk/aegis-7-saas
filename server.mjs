@@ -3,14 +3,16 @@ import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { isIP } from 'node:net';
 import { fileURLToPath } from 'node:url';
+import { GeminiRuntime, withDeterministicFallback } from './gemini-runtime.mjs';
 import { calculateEvidenceScore, getDisputeTactic } from './dispute-strategy.mjs';
+import { generateDeterministicDossier } from './dossier-engine.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const environmentKeysAtLaunch = new Set(Object.keys(process.env));
 const port = Number(process.env.PORT || 3000);
 const renderHostname = process.env.RENDER_EXTERNAL_HOSTNAME?.trim();
 const listenAddress = process.env.HOST || (renderHostname ? '0.0.0.0' : '127.0.0.1');
-const defaultModel = 'gemini-3.5-flash-lite';
+const defaultModel = 'gemini-4-hydrogen';
 const getModel = () => process.env.GEMINI_MODEL || defaultModel;
 const shortRateLimit = 8;
 const shortRateWindowMs = 15 * 60_000;
@@ -19,7 +21,8 @@ const dailyRateWindowMs = 24 * 60 * 60_000;
 const bodyLimitBytes = 32 * 1024;
 const requestsByAddress = new Map();
 let rateLimitMaintenanceCounter = 0;
-const requestTimeoutMs = 30_000;
+const requestTimeoutMs = 22_000;
+const geminiRuntime = new GeminiRuntime({ timeoutMs: requestTimeoutMs });
 const allowedHosts = new Set([
   `127.0.0.1:${port}`,
   `localhost:${port}`,
@@ -313,8 +316,19 @@ const structuredResponseSchema = {
   required: ['diagnostic', 'evidenceAudit', 'timeline', 'letter', 'checklist', 'financial']
 };
 
+function interactionJsonSchema(schema) {
+  if (Array.isArray(schema)) return schema.map(interactionJsonSchema);
+  if (!schema || typeof schema !== 'object') return schema;
+  return Object.fromEntries(Object.entries(schema).map(([key, value]) => [
+    key,
+    key === 'type' && typeof value === 'string'
+      ? value.toLowerCase()
+      : interactionJsonSchema(value)
+  ]));
+}
+
 function normalizeStructuredDossier(value, caseData) {
-  const fail = () => { throw Object.assign(new Error('Invalid structured response'), { status: 502 }); };
+  const fail = () => { throw Object.assign(new Error('Invalid structured response'), { code: 'invalid_structured_response' }); };
   const stringValue = (item, maxLength = 6000) => {
     if (typeof item !== 'string' || item.length > maxLength) fail();
     return item.trim();
@@ -372,64 +386,34 @@ function normalizeStructuredDossier(value, caseData) {
       currency: caseData.currency,
       summary: 'Aucun taux de gain ni ROI n’est estimé à partir des données fournies. La décision appartient à la banque émettrice.'
     },
-    evidenceScore: calculateEvidenceScore(caseData)
+    evidenceScore: calculateEvidenceScore(caseData),
+    engineUsed: 'gemini'
   };
 }
 
 async function generateDossier(caseData) {
-  const apiKey = process.env.GOOGLE_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
   if (!apiKey) {
-    console.error('Gemini is unavailable because its server configuration is incomplete.');
-    throw Object.assign(new Error('Gemini unavailable'), { status: 503 });
+    console.error('Gemini is unavailable; using the deterministic dossier engine.', { reason: 'configuration' });
+    return generateDeterministicDossier(caseData);
   }
 
-  try {
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getModel())}:generateContent`, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-goog-api-key': apiKey
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: aegisSystemInstruction }] },
-        contents: [{ role: 'user', parts: [{ text: buildUserPrompt(caseData) }] }],
-        generationConfig: {
-          temperature: 0.2,
-          maxOutputTokens: 4096,
-          responseMimeType: 'application/json',
-          responseSchema: structuredResponseSchema
-        }
-      }),
-      signal: AbortSignal.timeout(requestTimeoutMs)
-    });
-    if (!response.ok) {
-      console.error(`Gemini returned HTTP ${response.status}.`);
-      throw Object.assign(new Error('Gemini request failed'), { status: 502 });
-    }
-    const result = await response.json();
-    const responseText = result.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('\n').trim();
-    if (!responseText) {
-      console.error('Gemini returned an empty response.');
-      throw Object.assign(new Error('Gemini returned an empty response'), { status: 502 });
-    }
-    let parsed;
-    try {
-      parsed = JSON.parse(responseText);
-    } catch (error) {
-      console.error('Gemini returned invalid JSON.', error);
-      throw Object.assign(new Error('Gemini response parsing failed'), { status: 502 });
-    }
-    try {
-      return normalizeStructuredDossier(parsed, caseData);
-    } catch (error) {
-      console.error('Gemini response did not match the expected dossier structure.', error);
-      throw error;
-    }
-  } catch (error) {
-    if (error.status) throw error;
-    console.error('Gemini request failed.', error);
-    throw Object.assign(new Error('Gemini request failed'), { status: 503 });
-  }
+  return withDeterministicFallback({
+    runGemini: () => geminiRuntime.generate({
+      apiKey,
+      model: getModel(),
+      systemInstruction: aegisSystemInstruction,
+      prompt: buildUserPrompt(caseData),
+      responseSchema: interactionJsonSchema(structuredResponseSchema),
+      parseResponse: value => normalizeStructuredDossier(value, caseData)
+    }),
+    fallback: () => generateDeterministicDossier(caseData),
+    onFailure: error => console.error('Gemini generation failed; using the deterministic dossier engine.', {
+      model: getModel(),
+      status: Number.isInteger(error.providerStatus) ? error.providerStatus : 0,
+      code: typeof error.providerCode === 'string' ? error.providerCode : 'request_failed'
+    })
+  });
 }
 
 await loadLocalEnvironment();
@@ -519,11 +503,14 @@ const server = createServer(async (request, response) => {
       sendJson(response, error.status, { error: error.message });
       return;
     }
-    console.error('Dossier generation failed.', error);
-    const status = error.status === 502 || error.status === 503 ? error.status : 500;
-    const message = status === 502
-      ? 'Impossible de préparer le dossier pour le moment. Réessayez plus tard.'
-      : 'Le service de génération est temporairement indisponible. Réessayez plus tard.';
+    console.error('Dossier generation request failed.', {
+      status: error.status || 500,
+      type: typeof error.name === 'string' ? error.name : 'Error'
+    });
+    const status = error.status === 413 ? 413 : 500;
+    const message = status === 413
+      ? 'La requête est trop volumineuse.'
+      : 'Impossible de préparer le dossier pour le moment. Vérifiez les informations et réessayez.';
     sendJson(response, status, { error: message });
   }
 });

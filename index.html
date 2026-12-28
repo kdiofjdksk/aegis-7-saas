@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101b1e">
-  <title>AEGIS-7 | Chargebacks sous contrôle</title>
+  <meta name="description" content="AEGIS-7 aide les équipes e-commerce à structurer leurs dossiers de litige : diagnostic, audit des pièces déclarées et lettre de contestation à vérifier.">
+  <title>AEGIS-7 | Préparer ses dossiers de litige</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 2 62 32 32 62 2 32Z' fill='none' stroke='%23c4f27b' stroke-width='3'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Georgia' font-size='22' fill='%23c4f27b'%3EA%3C/text%3E%3C/svg%3E">
   <style>
     :root {
@@ -140,6 +141,9 @@
     .generation-progress { margin-top: 10px; color: var(--muted); font-size: 9px; }
     .generation-progress-track { height: 3px; overflow: hidden; margin-top: 6px; background: #344649; }
     .generation-progress-track span { display: block; height: 100%; width: 33%; background: var(--lime); transition: width .25s ease; }
+    .generation-error, .form-error { color: #ffd0c7; font-size: 10px; line-height: 1.5; }
+    .generation-error { margin-top: 10px; padding: 10px 11px; border-left: 2px solid var(--red); background: #3a2524; }
+    .form-error { display: block; margin-top: 5px; }
     .evidence-title { font-size: 10px; color: var(--muted); margin: 13px 0 8px; }
     .evidence-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid #263739; font-size: 10px; }
     .evidence-check { width: 14px; height: 14px; border: 1px solid #435956; color: var(--lime); border-radius: 2px; display: grid; place-items: center; font-size: 9px; flex: 0 0 auto; }
@@ -218,6 +222,49 @@
     .conversion-benefits li::before { content: "· "; color: var(--lime); font-weight: bold; }
     .conversion-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .conversion-note { margin: 13px 0 0 !important; color: var(--dim) !important; font-size: 9px !important; }
+    .marketing { min-height: 100vh; background: radial-gradient(ellipse at 74% 14%, #213235 0, transparent 38%), var(--canvas); }
+    .marketing-nav { min-height: 76px; max-width: 1180px; margin: auto; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #ffffff12; }
+    .marketing-brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; flex: 0 0 auto; }
+    .marketing-brand .brand-mark { width: 29px; height: 29px; }
+    .marketing-links { display: flex; align-items: center; gap: 24px; }
+    .marketing-links a, .marketing-signin { color: var(--muted); font-size: 11px; text-decoration: none; }
+    .marketing-links a:hover, .marketing-signin:hover { color: var(--lime); }
+    .marketing-content { max-width: 1180px; margin: auto; padding: 74px 28px 60px; }
+    .marketing-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr); gap: 68px; align-items: center; }
+    .marketing-eyebrow { color: var(--lime); font-size: 10px; text-transform: uppercase; letter-spacing: 1.7px; }
+    .marketing h1 { max-width: 660px; margin-top: 17px; font: 48px/1.12 var(--serif); letter-spacing: -.5px; }
+    .marketing-lead { max-width: 575px; margin: 17px 0 24px; color: #b0bfba; font-size: 14px; line-height: 1.75; }
+    .marketing-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .marketing-actions .button-primary, .marketing-actions .button-secondary { min-height: 43px; padding: 12px 16px; font-size: 11px; text-decoration: none; }
+    .marketing-trust { margin: 17px 0 0; color: var(--dim); font-size: 10px; line-height: 1.7; }
+    .preview-card { padding: 22px; border: 1px solid #536565; border-radius: 6px; background: linear-gradient(150deg, #1d3032, #142124 70%); box-shadow: 0 28px 80px #0005; }
+    .preview-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 17px; border-bottom: 1px solid var(--line); }
+    .preview-kicker { color: var(--muted); font-size: 9px; letter-spacing: 1px; text-transform: uppercase; }
+    .preview-badge { border: 1px solid #776241; border-radius: 2px; padding: 5px 7px; color: var(--amber); font-size: 8px; letter-spacing: .7px; }
+    .preview-order { margin: 19px 0 5px; font: 20px var(--serif); }
+    .preview-meta { color: var(--muted); font-size: 10px; }
+    .preview-score { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 20px; color: var(--muted); font-size: 10px; }
+    .preview-score strong { color: var(--lime); font: 20px var(--serif); }
+    .preview-meter { height: 4px; margin-top: 9px; background: #344649; }
+    .preview-meter span { display: block; width: 85%; height: 100%; background: var(--lime); }
+    .preview-next { margin: 17px 0 0; padding: 12px; border-left: 2px solid var(--amber); background: #ffffff08; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .preview-next strong { color: var(--ink); font-weight: 500; }
+    .marketing-section { padding-top: 88px; scroll-margin-top: 28px; }
+    .marketing-section h2 { margin: 0; font: 30px/1.2 var(--serif); font-weight: 400; }
+    .marketing-section-intro { max-width: 640px; margin: 10px 0 22px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .benefit-grid, .steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+    .benefit-card, .step-card { min-height: 142px; padding: 19px; border: 1px solid var(--line); border-radius: 4px; background: #172528b8; }
+    .benefit-number, .step-number { color: var(--lime); font: 13px var(--serif); }
+    .benefit-card h3, .step-card h3 { margin: 12px 0 7px; font: 16px var(--serif); font-weight: 400; }
+    .benefit-card p, .step-card p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.65; }
+    .honesty-panel { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 22px; border: 1px solid #435355; border-radius: 4px; background: #142124; }
+    .honesty-panel h2 { font-size: 22px; }
+    .honesty-panel p { max-width: 680px; margin: 8px 0 0; color: var(--muted); font-size: 10px; line-height: 1.7; }
+    .marketing-footer { max-width: 1180px; margin: auto; padding: 22px 28px 30px; border-top: 1px solid #ffffff12; color: var(--dim); font-size: 9px; line-height: 1.7; }
+    .marketing-footer a { color: var(--muted); }
+    .app .top-actions { gap: 12px; }
+    .app-home-link { border: 0; padding: 6px 0; background: transparent; color: var(--muted); font-size: 10px; }
+    .app-home-link:hover { color: var(--lime); }
     .form-section-title { grid-column: 1 / -1; color: var(--lime); font-size: 9px; letter-spacing: 1.3px; text-transform: uppercase; margin-top: 12px; }
     .form-field .case-tools .modal-input:first-child { flex: 1; min-width: 0; }
     .form-field .case-tools select.modal-input { flex: 0 0 82px; width: 82px; }
@@ -276,6 +323,21 @@
       .topbar { height: 46px; padding: 0 16px; }
       .top-status { font-size: 9px; }
       .content { padding: 23px 15px 35px; }
+      .marketing-nav { min-height: 64px; padding: 0 16px; gap: 10px; }
+      .marketing-links { display: none; }
+      .marketing-nav > .button-primary { padding: 9px 10px; font-size: 9px; }
+      .marketing-content { padding: 42px 16px 38px; }
+      .marketing-hero { grid-template-columns: 1fr; gap: 29px; }
+      .marketing h1 { max-width: 560px; font-size: 37px; }
+      .marketing-lead { font-size: 12px; }
+      .preview-card { max-width: 520px; }
+      .marketing-section { padding-top: 58px; }
+      .marketing-section h2 { font-size: 25px; }
+      .benefit-grid, .steps-grid { grid-template-columns: 1fr; gap: 9px; }
+      .benefit-card, .step-card { min-height: 0; padding: 16px; }
+      .honesty-panel { align-items: flex-start; flex-direction: column; padding: 17px; }
+      .marketing-footer { padding: 18px 16px 24px; }
+      .app-home-link { font-size: 9px; }
       .page-heading { align-items: flex-start; flex-direction: column; margin-bottom: 18px; }
       h1 { font-size: 27px; }
       .button-primary { padding: 10px 12px; }
@@ -326,7 +388,69 @@
   </style>
 </head>
 <body>
-  <div class="app">
+  <section class="marketing" id="marketingHome" aria-labelledby="marketingTitle">
+    <header class="marketing-nav">
+      <a class="marketing-brand" href="#top" aria-label="AEGIS-7, accueil">
+        <span class="brand-mark" aria-hidden="true"><span>A</span></span>
+        <span><span class="brand-name">AEGIS-7</span><span class="brand-sub" style="display:block">OPÉRATIONS LITIGES</span></span>
+      </a>
+      <nav class="marketing-links" aria-label="Découvrir AEGIS-7">
+        <a href="#features">Fonctionnalités</a>
+        <a href="#method">Fonctionnement</a>
+        <a href="#transparency">Transparence</a>
+      </nav>
+      <button class="button-primary" id="openDemoTop" type="button">Ouvrir la démo</button>
+    </header>
+    <main class="marketing-content" id="top">
+      <section class="marketing-hero">
+        <div>
+          <div class="marketing-eyebrow">Préparation des litiges e-commerce</div>
+          <h1 id="marketingTitle">Un dossier clair commence par des faits bien rangés.</h1>
+          <p class="marketing-lead">AEGIS-7 rassemble les éléments d’un litige, met en évidence les informations à vérifier et prépare un brouillon de réponse à relire — sans promettre l’issue d’une banque.</p>
+          <div class="marketing-actions">
+            <button class="button-primary" id="launchDemo" type="button">Tester la démo fictive <span aria-hidden="true">→</span></button>
+            <a class="button-secondary" href="#method">Voir comment ça marche</a>
+          </div>
+          <p class="marketing-trust">Pensé pour les équipes e-commerce et les agences qui accompagnent des marchands.<br>La démo n’exige ni compte ni carte bancaire.</p>
+        </div>
+        <aside class="preview-card" aria-label="Aperçu d’un dossier de démonstration fictif">
+          <div class="preview-head"><span class="preview-kicker">Aperçu d’un dossier</span><span class="preview-badge">EXEMPLE FICTIF</span></div>
+          <div class="preview-order">Commande #DEMO-A7-001</div>
+          <div class="preview-meta">Visa · Motif 13.1 · Marchandise non reçue</div>
+          <div class="preview-meta" style="margin-top:7px">249,00 EUR · Transporteur déclaré : Colissimo</div>
+          <div class="preview-score"><span>Indice des éléments déclarés</span><strong>90/100</strong></div>
+          <div class="preview-meter" aria-hidden="true"><span style="width:90%"></span></div>
+          <p class="preview-next"><strong>À vérifier avant soumission</strong><br>Le dossier ne vérifie ni les documents eux-mêmes ni la décision de la banque émettrice.</p>
+        </aside>
+      </section>
+      <section class="marketing-section" id="features" aria-labelledby="featuresTitle">
+        <h2 id="featuresTitle">Moins de dispersion. Une préparation plus lisible.</h2>
+        <p class="marketing-section-intro">Les outils de préparation aident à organiser le travail ; ils ne remplacent ni les pièces originales ni les exigences de votre prestataire de paiement.</p>
+        <div class="benefit-grid">
+          <article class="benefit-card"><div class="benefit-number">01</div><h3>Comprendre le dossier</h3><p>Rassemblez réseau, code motif, dates, montant et éléments de contexte dans une fiche unique.</p></article>
+          <article class="benefit-card"><div class="benefit-number">02</div><h3>Voir ce qui manque</h3><p>Consultez un indice déterministe basé sur les champs déclarés et une prochaine action prioritaire à vérifier.</p></article>
+          <article class="benefit-card"><div class="benefit-number">03</div><h3>Préparer le brouillon</h3><p>Générez une trame FR ou EN, relisez chaque fait, puis copiez la lettre ou exportez le dossier.</p></article>
+        </div>
+      </section>
+      <section class="marketing-section" id="method" aria-labelledby="methodTitle">
+        <h2 id="methodTitle">Du litige au brouillon, en trois étapes.</h2>
+        <p class="marketing-section-intro">La démonstration utilise un dossier fictif déjà renseigné. Vous pourrez ensuite tester les champs et la génération dans l’espace de travail.</p>
+        <div class="steps-grid">
+          <article class="step-card"><div class="step-number">ÉTAPE 01</div><h3>Renseigner les faits</h3><p>Ajoutez les informations connues et laissez les champs inconnus clairement signalés.</p></article>
+          <article class="step-card"><div class="step-number">ÉTAPE 02</div><h3>Examiner les éléments</h3><p>Repérez la priorité proposée et vérifiez les pièces réellement disponibles pour ce litige.</p></article>
+          <article class="step-card"><div class="step-number">ÉTAPE 03</div><h3>Relire avant envoi</h3><p>Contrôlez le brouillon et les documents auprès du prestataire avant toute soumission.</p></article>
+        </div>
+      </section>
+      <section class="marketing-section" id="transparency" aria-label="État et limites de la démonstration">
+        <div class="honesty-panel">
+          <div><h2>Une démo honnête, sans promesse de gain.</h2><p>Cette version d’aperçu enregistre les dossiers dans le navigateur utilisé. Elle ne propose pas encore d’espaces d’équipe partagés ni de synchronisation cloud. L’indice ne prédit pas la décision de l’émetteur ; les pièces et règles applicables doivent être vérifiées.</p></div>
+          <button class="button-primary" id="launchDemoFooter" type="button">Explorer le dossier fictif →</button>
+        </div>
+      </section>
+    </main>
+    <footer class="marketing-footer">AEGIS-7 · Aperçu produit · La démonstration ne déclenche aucun paiement. Les données fictives restent dans ce navigateur et peuvent être supprimées depuis l’espace de travail.</footer>
+  </section>
+  <div class="app" hidden>
     <aside class="sidebar">
       <div class="brand"><div class="brand-mark"><span>A</span></div><div><div class="brand-name">AEGIS-7</div><div class="brand-sub">OPÉRATIONS LITIGES</div></div></div>
       <div class="workspace"><div class="workspace-logo">A7</div><div><div class="workspace-name">Espace local</div><div class="workspace-plan">Dossiers sur cet appareil</div></div></div>
@@ -342,7 +466,7 @@
       </div>
     </aside>
     <main class="main">
-      <header class="topbar"><div class="crumb">AEGIS-7 <span style="color:var(--dim)"> / </span> <b id="breadcrumb">Vue d’ensemble</b></div><div class="top-actions"><div class="top-status"><span class="pulse"></span>Stockage local actif</div></div></header>
+      <header class="topbar"><div class="crumb">AEGIS-7 <span style="color:var(--dim)"> / </span> <b id="breadcrumb">Vue d’ensemble</b></div><div class="top-actions"><button class="app-home-link" id="returnToMarketing" type="button">Page de présentation</button><div class="top-status"><span class="pulse"></span>Stockage local actif</div></div></header>
       <div class="content">
         <section class="page-heading">
           <div><div class="eyebrow"><span id="currentDate"></span> <span style="color:var(--dim)"> / </span> Opérations</div><h1>Chargebacks, sous contrôle.</h1><p class="subtitle">Suivez les litiges que vous avez enregistrés et les informations encore à réunir.</p></div>
@@ -373,6 +497,7 @@
               <div class="quick-language" aria-label="Langue de la lettre"><span>Lettre :</span><div class="language-options"><button type="button" data-letter-language="fr" aria-pressed="true" disabled>FR</button><button type="button" data-letter-language="en" aria-pressed="false" disabled>EN</button></div></div>
               <div class="detail-actions"><button class="button-primary" id="draftButton" disabled><span id="draftSpinner" class="loading-spinner" hidden aria-hidden="true"></span><span id="draftButtonLabel">Préparer le dossier</span></button></div>
               <div class="generation-progress" id="generationProgress" role="status" aria-live="polite" hidden><span id="generationProgressText"></span><div class="generation-progress-track"><span id="generationProgressMeter"></span></div></div>
+              <div class="generation-error" id="generationError" role="alert" aria-live="assertive" hidden></div>
             </section>
             <section class="panel signal-panel"><div class="signal-line"><span class="panel-title">Échéances à suivre</span><span class="signal-count" id="signalCount">0</span></div><p class="signal-text" id="signalText">Aucun litige enregistré.</p><button class="text-button" id="reviewSignals">Voir les échéances →</button></section>
             <section class="panel timeline"><div class="panel-title">Derniers litiges créés</div><div id="recentCases"><div class="no-selection">Vos nouveaux dossiers apparaîtront ici.</div></div></section>
@@ -415,9 +540,9 @@
       <div class="form-field"><label class="modal-label" for="reasonInput">Code motif</label><input class="modal-input" id="reasonInput" maxlength="120" required placeholder="Saisir le code communiqué"></div>
       <div class="form-field"><label class="modal-label" for="amountInput">Montant contesté</label><div class="case-tools"><input class="modal-input" id="amountInput" type="number" min="0.01" step="0.01" required><select class="modal-input" id="currencyInput" aria-label="Devise"><option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option><option value="CAD">CAD</option><option value="CHF">CHF</option></select></div></div>
       <div class="form-field"><label class="modal-label" for="countryInput">Pays (facultatif)</label><input class="modal-input" id="countryInput" maxlength="80"></div>
-      <div class="form-field"><label class="modal-label" for="dueInput">Échéance de réponse</label><input class="modal-input" id="dueInput" type="date" required><small class="form-hint">Format de saisie : jj/mm/aaaa</small></div>
-      <div class="form-field"><label class="modal-label" for="orderDateInput">Date de commande</label><input class="modal-input" id="orderDateInput" type="date" required><small class="form-hint">jj/mm/aaaa</small></div>
-      <div class="form-field"><label class="modal-label" for="deliveryDateInput">Date de livraison</label><input class="modal-input" id="deliveryDateInput" type="date"><small class="form-hint">jj/mm/aaaa</small></div>
+      <div class="form-field"><label class="modal-label" for="dueInput">Échéance de réponse</label><input class="modal-input" id="dueInput" type="text" inputmode="numeric" placeholder="JJ/MM/AAAA" title="Saisissez une date valide au format JJ/MM/AAAA." required><small class="form-hint">Format : JJ/MM/AAAA</small><small class="form-error" id="dueDateError" role="alert" hidden>Entrez une date valide au format JJ/MM/AAAA.</small></div>
+      <div class="form-field"><label class="modal-label" for="orderDateInput">Date de commande</label><input class="modal-input" id="orderDateInput" type="text" inputmode="numeric" placeholder="JJ/MM/AAAA" title="Saisissez une date valide au format JJ/MM/AAAA." required><small class="form-hint">Format : JJ/MM/AAAA</small><small class="form-error" id="orderDateError" role="alert" hidden>Entrez une date valide au format JJ/MM/AAAA.</small></div>
+      <div class="form-field"><label class="modal-label" for="deliveryDateInput">Date de livraison</label><input class="modal-input" id="deliveryDateInput" type="text" inputmode="numeric" placeholder="JJ/MM/AAAA" title="Saisissez une date valide au format JJ/MM/AAAA."><small class="form-hint">Format : JJ/MM/AAAA</small><small class="form-error" id="deliveryDateError" role="alert" hidden>Entrez une date valide au format JJ/MM/AAAA.</small></div>
       <div class="form-field"><label class="modal-label" for="threeDSInput">Statut 3DS</label><select class="modal-input" id="threeDSInput"><option value="unknown">Non renseigné</option><option value="authenticated">Authentifié</option><option value="attempted">Tentative</option><option value="failed">Échec</option><option value="not_used">Non utilisé</option></select></div>
       <div class="form-section-title">Éléments facultatifs</div>
       <div class="form-field"><label class="modal-label" for="carrierInput">Transporteur</label><input class="modal-input" id="carrierInput" maxlength="120"></div>
@@ -460,6 +585,23 @@
       if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
       const date = new Date(`${value}T00:00:00Z`);
       return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+    };
+    const formatFrenchDateInput = value => isValidIsoDate(value)
+      ? `${value.slice(8, 10)}/${value.slice(5, 7)}/${value.slice(0, 4)}`
+      : '';
+    const parseFrenchDateInput = value => {
+      const trimmed = value.trim();
+      if (!trimmed) return '';
+      const match = trimmed.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (!match) return null;
+      const [, dayText, monthText, yearText] = match;
+      const day = Number(dayText);
+      const month = Number(monthText);
+      const year = Number(yearText);
+      if (year < 1000) return null;
+      const date = new Date(Date.UTC(year, month - 1, day));
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+      return `${yearText}-${monthText}-${dayText}`;
     };
     const loadCases = () => {
       try {
@@ -882,6 +1024,24 @@
       toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
     }
     document.getElementById('currentDate').textContent = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full' }).format(new Date());
+    const marketingHome = document.getElementById('marketingHome');
+    const application = document.querySelector('.app');
+    function openWorkspace(withExample = false) {
+      marketingHome.hidden = true;
+      application.hidden = false;
+      if (withExample) createExampleCase();
+      setView('overview');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    function openMarketingHome() {
+      application.hidden = true;
+      marketingHome.hidden = false;
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    document.getElementById('openDemoTop').addEventListener('click', () => openWorkspace());
+    document.getElementById('launchDemo').addEventListener('click', () => openWorkspace(true));
+    document.getElementById('launchDemoFooter').addEventListener('click', () => openWorkspace(true));
+    document.getElementById('returnToMarketing').addEventListener('click', openMarketingHome);
     document.getElementById('caseSearch').addEventListener('input', renderRows);
     document.getElementById('statusFilter').addEventListener('change', event => setFilterStatus(event.target.value));
     document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => setFilterStatus(tab.dataset.tab)));
@@ -915,6 +1075,14 @@
     function openModal(item = null) {
       const form = document.getElementById('caseForm');
       form.reset();
+      for (const [inputId, errorId] of [
+        ['dueInput', 'dueDateError'],
+        ['orderDateInput', 'orderDateError'],
+        ['deliveryDateInput', 'deliveryDateError']
+      ]) {
+        document.getElementById(inputId).removeAttribute('aria-invalid');
+        document.getElementById(errorId).hidden = true;
+      }
       editingId = item?.id || null;
       document.getElementById('modalTitle').textContent = editingId ? 'Modifier le litige' : 'Nouveau litige';
       form.querySelector('[type="submit"]').textContent = editingId ? 'Mettre à jour le litige' : 'Enregistrer le litige';
@@ -924,9 +1092,9 @@
       document.getElementById('amountInput').value = item?.amount ?? '';
       document.getElementById('currencyInput').value = item?.currency ?? 'EUR';
       document.getElementById('countryInput').value = item?.country ?? '';
-      document.getElementById('dueInput').value = item?.dueDate ?? '';
-      document.getElementById('orderDateInput').value = item?.orderDate ?? '';
-      document.getElementById('deliveryDateInput').value = item?.deliveryDate ?? '';
+      document.getElementById('dueInput').value = formatFrenchDateInput(item?.dueDate ?? '');
+      document.getElementById('orderDateInput').value = formatFrenchDateInput(item?.orderDate ?? '');
+      document.getElementById('deliveryDateInput').value = formatFrenchDateInput(item?.deliveryDate ?? '');
       document.getElementById('threeDSInput').value = item?.threeDSStatus ?? 'unknown';
       document.getElementById('carrierInput').value = item?.carrier ?? '';
       document.getElementById('trackingInput').value = item?.trackingNumber ?? '';
@@ -953,6 +1121,16 @@
     }));
     document.getElementById('networkInput').addEventListener('change', updateCe30Visibility);
     document.getElementById('reasonInput').addEventListener('input', updateCe30Visibility);
+    for (const [inputId, errorId] of [
+      ['dueInput', 'dueDateError'],
+      ['orderDateInput', 'orderDateError'],
+      ['deliveryDateInput', 'deliveryDateError']
+    ]) {
+      document.getElementById(inputId).addEventListener('input', () => {
+        document.getElementById(errorId).hidden = true;
+        document.getElementById(inputId).removeAttribute('aria-invalid');
+      });
+    }
     document.getElementById('closeModal').addEventListener('click', closeModal);
     modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
     function showConfirmation(message, action) {
@@ -1068,7 +1246,10 @@
       currentDossier = dossier;
       const letterParts = [dossier.letter.subject, dossier.letter.recipient, ...dossier.letter.sections.map(section => `${section.title}\n${section.body}`)];
       generatedLetter = letterParts.filter(Boolean).join('\n\n');
-      document.getElementById('generatedSubtitle').textContent = `Commande #${item.orderId} · ${item.network} · ${item.reasonCode}`;
+      const engineLabel = dossier.engineUsed === 'deterministic'
+        ? 'Analyse déterministe de secours'
+        : 'Analyse Gemini';
+      document.getElementById('generatedSubtitle').textContent = `${engineLabel} · Commande #${item.orderId} · ${item.network} · ${item.reasonCode}`;
       dossierContent.replaceChildren();
 
       const diagnostic = dossierSection('1. Diagnostic tactique');
@@ -1310,6 +1491,31 @@
     }
     document.getElementById('caseForm').addEventListener('submit', event => {
       event.preventDefault();
+      const dates = [
+        ['dueInput', 'dueDateError', 'dueDate'],
+        ['orderDateInput', 'orderDateError', 'orderDate'],
+        ['deliveryDateInput', 'deliveryDateError', 'deliveryDate']
+      ];
+      const dateValues = {};
+      let firstInvalidDate = null;
+      for (const [inputId, errorId, dataKey] of dates) {
+        const input = document.getElementById(inputId);
+        const parsedDate = parseFrenchDateInput(input.value);
+        const error = document.getElementById(errorId);
+        const invalid = parsedDate === null;
+        error.hidden = !invalid;
+        if (invalid) {
+          input.setAttribute('aria-invalid', 'true');
+          firstInvalidDate ||= input;
+        } else {
+          input.removeAttribute('aria-invalid');
+          dateValues[dataKey] = parsedDate;
+        }
+      }
+      if (firstInvalidDate) {
+        firstInvalidDate.focus();
+        return;
+      }
       const orderId = document.getElementById('orderInput').value.trim().replace(/^#/, '');
       const carrier = document.getElementById('carrierInput').value.trim();
       const trackingNumber = document.getElementById('trackingInput').value.trim();
@@ -1341,9 +1547,9 @@
         amount: Number(document.getElementById('amountInput').value),
         currency: document.getElementById('currencyInput').value,
         country: document.getElementById('countryInput').value.trim(),
-        dueDate: document.getElementById('dueInput').value,
-        orderDate: document.getElementById('orderDateInput').value,
-        deliveryDate: document.getElementById('deliveryDateInput').value,
+        dueDate: dateValues.dueDate,
+        orderDate: dateValues.orderDate,
+        deliveryDate: dateValues.deliveryDate,
         carrier,
         trackingNumber,
         threeDSStatus: document.getElementById('threeDSInput').value,
@@ -1378,6 +1584,7 @@
       const progress = document.getElementById('generationProgress');
       const progressText = document.getElementById('generationProgressText');
       const progressMeter = document.getElementById('generationProgressMeter');
+      const generationError = document.getElementById('generationError');
       const progressStages = [
         '1/3 Analyse du motif…',
         '2/3 Audit des preuves…',
@@ -1389,6 +1596,8 @@
         progressMeter.style.width = `${(progressStep + 1) * 33.333}%`;
       };
       button.disabled = true;
+      generationError.hidden = true;
+      generationError.textContent = '';
       document.getElementById('draftSpinner').hidden = false;
       document.getElementById('draftButtonLabel').textContent = 'Analyse en cours...';
       progress.hidden = false;
@@ -1440,7 +1649,14 @@
         }
         showGeneratedDossier(result.dossier, item);
       } catch (error) {
-        showToast(error instanceof TypeError ? 'Impossible de joindre le service de génération.' : error.message);
+        const message = error instanceof TypeError
+          ? 'Impossible de joindre le service de génération. Vérifiez votre connexion puis réessayez.'
+          : error instanceof Error && error.message
+            ? error.message
+            : 'La génération a échoué. Réessayez plus tard.';
+        generationError.textContent = message;
+        generationError.hidden = false;
+        showToast(message);
       } finally {
         clearInterval(progressTimer);
         document.getElementById('draftSpinner').hidden = true;
