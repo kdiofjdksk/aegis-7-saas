@@ -1246,7 +1246,7 @@
       currentDossier = dossier;
       const letterParts = [dossier.letter.subject, dossier.letter.recipient, ...dossier.letter.sections.map(section => `${section.title}\n${section.body}`)];
       generatedLetter = letterParts.filter(Boolean).join('\n\n');
-      const engineLabel = dossier.engineUsed === 'deterministic'
+      const engineLabel = ['deterministic', 'deterministic_fallback'].includes(dossier.engineUsed)
         ? 'Analyse déterministe de secours'
         : 'Analyse Gemini';
       document.getElementById('generatedSubtitle').textContent = `${engineLabel} · Commande #${item.orderId} · ${item.network} · ${item.reasonCode}`;

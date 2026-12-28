@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { isIP } from 'node:net';
 import { fileURLToPath } from 'node:url';
-import { GeminiRuntime, withDeterministicFallback } from './gemini-runtime.mjs';
+import { GeminiRuntime } from './gemini-runtime.mjs';
+import { containsLuhnCardNumber, GeminiShield } from './server/gemini-shield.mjs';
 import { calculateEvidenceScore, getDisputeTactic } from './dispute-strategy.mjs';
 import { generateDeterministicDossier } from './dossier-engine.mjs';
 
@@ -21,8 +22,6 @@ const dailyRateWindowMs = 24 * 60 * 60_000;
 const bodyLimitBytes = 32 * 1024;
 const requestsByAddress = new Map();
 let rateLimitMaintenanceCounter = 0;
-const requestTimeoutMs = 22_000;
-const geminiRuntime = new GeminiRuntime({ timeoutMs: requestTimeoutMs });
 const allowedHosts = new Set([
   `127.0.0.1:${port}`,
   `localhost:${port}`,
@@ -54,35 +53,6 @@ function sendJson(response, status, payload) {
 
 function invalidRequest(message = 'Les données du litige sont invalides. Vérifiez les champs et réessayez.') {
   return Object.assign(new Error(message), { status: 400 });
-}
-
-function hasValidLuhnChecksum(value) {
-  let sum = 0;
-  let doubleDigit = false;
-  for (let index = value.length - 1; index >= 0; index -= 1) {
-    let digit = Number(value[index]);
-    if (doubleDigit) {
-      digit *= 2;
-      if (digit > 9) digit -= 9;
-    }
-    sum += digit;
-    doubleDigit = !doubleDigit;
-  }
-  return sum % 10 === 0;
-}
-
-function containsCardNumber(value) {
-  if (typeof value === 'string') {
-    const candidates = value.matchAll(/(?:^|[^\d])((?:\d[ -]?){12,18}\d)(?!\d)/g);
-    for (const match of candidates) {
-      const digits = match[1].replace(/\D/g, '');
-      if (digits.length >= 13 && digits.length <= 19 && hasValidLuhnChecksum(digits)) return true;
-    }
-    return false;
-  }
-  if (Array.isArray(value)) return value.some(containsCardNumber);
-  if (value && typeof value === 'object') return Object.values(value).some(containsCardNumber);
-  return false;
 }
 
 function validateStringField(payload, key, maxLength, { required = false, values } = {}) {
@@ -129,7 +99,7 @@ function normalizeCase(payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
     throw invalidRequest();
   }
-  if (containsCardNumber(payload)) {
+  if (containsLuhnCardNumber(payload)) {
     throw invalidRequest('Les numéros de carte ne peuvent pas être saisis. Supprimez cette donnée puis réessayez.');
   }
   const allowedFields = new Set([
@@ -391,32 +361,73 @@ function normalizeStructuredDossier(value, caseData) {
   };
 }
 
-async function generateDossier(caseData) {
-  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
-  if (!apiKey) {
-    console.error('Gemini is unavailable; using the deterministic dossier engine.', { reason: 'configuration' });
-    return generateDeterministicDossier(caseData);
-  }
+await loadLocalEnvironment();
 
-  return withDeterministicFallback({
-    runGemini: () => geminiRuntime.generate({
-      apiKey,
-      model: getModel(),
+function positiveIntegerSetting(name, fallback, maximum) {
+  const parsed = Number(process.env[name]);
+  return Number.isInteger(parsed) && parsed > 0 && parsed <= maximum ? parsed : fallback;
+}
+
+const geminiTimeoutMs = positiveIntegerSetting('GEMINI_TIMEOUT_MS', 21_000, 120_000);
+const geminiMaxOutputTokens = positiveIntegerSetting('GEMINI_MAX_OUTPUT_TOKENS', 8192, 8192);
+const geminiThinkingLevel = ['low', 'medium', 'high', 'xhigh'].includes(process.env.GEMINI_THINKING_LEVEL)
+  ? process.env.GEMINI_THINKING_LEVEL
+  : 'medium';
+const geminiRuntime = new GeminiRuntime({ timeoutMs: geminiTimeoutMs });
+const geminiShield = new GeminiShield({
+  runtime: geminiRuntime,
+  apiKey: process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '',
+  model: getModel(),
+  thinkingLevel: geminiThinkingLevel,
+  maxOutputTokens: geminiMaxOutputTokens,
+  timeoutMs: geminiTimeoutMs,
+  onFailure: error => console.error('Gemini generation failed; using the deterministic dossier engine.', {
+    model: getModel(),
+    status: Number.isInteger(error.providerStatus) ? error.providerStatus : 0,
+    code: typeof error.providerCode === 'string' ? error.providerCode : 'request_failed'
+  })
+});
+
+const demoCase = Object.freeze({
+  orderId: 'DEMO-A7-001',
+  network: 'Visa',
+  reason: '13.1',
+  amount: 249,
+  currency: 'EUR',
+  deadline: '2027-01-15',
+  orderDate: '2026-12-10',
+  deliveryDate: '2026-12-14',
+  carrier: 'Colissimo',
+  trackingNumber: 'DEMO-COL-001',
+  threeDSStatus: 'unknown',
+  customerCommunications: 'Exemple fictif : échange client à joindre avant toute soumission.',
+  evidence: [
+    { label: 'Confirmation de commande', present: true, value: 'Exemple fictif uniquement' },
+    { label: 'Suivi Colissimo', present: true, value: 'Statut à vérifier sur la pièce originale' },
+    { label: 'Échanges avant litige', present: false, value: 'À collecter' }
+  ],
+  deliveryAddressMatch: 'unknown',
+  deliveryProof: 'tracking_delivered',
+  refundPolicyAccepted: 'unknown',
+  country: 'France',
+  ce30Available: false,
+  letterLanguage: 'fr'
+});
+
+async function generateDossier(caseData, user) {
+  return geminiShield.generate({
+    caseData,
+    user,
+    fallback: safeCase => generateDeterministicDossier(safeCase),
+    runGemini: options => geminiRuntime.generate({
+      ...options,
       systemInstruction: aegisSystemInstruction,
-      prompt: buildUserPrompt(caseData),
+      prompt: buildUserPrompt(options.caseData),
       responseSchema: interactionJsonSchema(structuredResponseSchema),
-      parseResponse: value => normalizeStructuredDossier(value, caseData)
-    }),
-    fallback: () => generateDeterministicDossier(caseData),
-    onFailure: error => console.error('Gemini generation failed; using the deterministic dossier engine.', {
-      model: getModel(),
-      status: Number.isInteger(error.providerStatus) ? error.providerStatus : 0,
-      code: typeof error.providerCode === 'string' ? error.providerCode : 'request_failed'
+      parseResponse: value => normalizeStructuredDossier(value, options.caseData)
     })
   });
 }
-
-await loadLocalEnvironment();
 
 const server = createServer(async (request, response) => {
   const host = request.headers.host?.toLowerCase();
@@ -450,6 +461,14 @@ const server = createServer(async (request, response) => {
 
   if (request.method === 'GET' && (url.pathname === '/health' || url.pathname === '/api/health')) {
     sendJson(response, 200, { status: 'ok' });
+    return;
+  }
+
+  if (request.method === 'GET' && url.pathname === '/api/demo/dossier') {
+    sendJson(response, 200, {
+      case: demoCase,
+      dossier: generateDeterministicDossier(demoCase)
+    });
     return;
   }
 
@@ -494,9 +513,8 @@ const server = createServer(async (request, response) => {
   }
 
   try {
-    await loadLocalEnvironment();
     const caseData = normalizeCase(await readJsonBody(request));
-    const dossier = await generateDossier(caseData);
+    const dossier = await generateDossier(caseData, request.authenticatedUser || null);
     sendJson(response, 200, { dossier });
   } catch (error) {
     if (error.status === 400 || error.status === 413) {
