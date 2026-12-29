@@ -177,7 +177,11 @@
       const response = await fetch(url, { credentials: 'same-origin', ...options });
       let payload = {};
       try { payload = await response.json(); } catch {}
-      if (!response.ok) throw new Error(typeof payload.error === 'string' ? payload.error : 'La requête a échoué. Réessayez.');
+      if (!response.ok) {
+        const error = new Error(typeof payload.error === 'string' ? payload.error : 'La requête a échoué. Réessayez.');
+        error.status = response.status;
+        throw error;
+      }
       return payload;
     }
     function showError(target, error) {
@@ -187,7 +191,7 @@
     function formData(form) {
       return Object.fromEntries(new FormData(form).entries());
     }
-    async function loadPlans(container = document.getElementById('plansList'), currentPlan = '') {
+    async function loadPlans(container = document.getElementById('plansList'), currentPlan = '', authenticated = false) {
       const { plans } = await request('/api/plans');
       container.replaceChildren();
       for (const plan of plans) {
@@ -213,9 +217,13 @@
           const button = document.createElement('button');
           button.className = currentPlan === plan.id ? 'secondary' : 'primary';
           button.type = 'button';
-          button.textContent = currentPlan === plan.id ? 'Plan actuel' : 'Choisir ce plan';
+          button.textContent = currentPlan === plan.id ? 'Plan actuel' : authenticated ? 'Choisir ce plan' : 'Se connecter pour choisir';
           button.disabled = currentPlan === plan.id;
           button.addEventListener('click', async () => {
+            if (!authenticated) {
+              location.assign(`/login?plan=${encodeURIComponent(plan.id)}`);
+              return;
+            }
             const error = document.getElementById('pricingError');
             error.hidden = true;
             try {
@@ -315,8 +323,7 @@
 
     if (path === '/pricing') {
       pricingView.hidden = false;
-      loadPlans().catch(error => showError(document.getElementById('pricingError'), error));
-      request('/api/auth/me').then(({ billing }) => loadPlans(undefined, billing.plan.id)).catch(() => {});
+      initializePricing().catch(error => showError(document.getElementById('pricingError'), error));
     } else if (path === '/account') {
       loadAccount().catch(() => location.replace('/login?next=%2Faccount'));
     } else {
@@ -338,9 +345,13 @@
         '/forgot-password': [['/login', 'Retour à la connexion']],
         '/reset-password': [['/login', 'Retour à la connexion']]
       };
+      const requestedPlan = new URLSearchParams(location.search).get('plan');
+      const planQuery = ['starter', 'pro', 'agence'].includes(requestedPlan)
+        ? `?plan=${encodeURIComponent(requestedPlan)}`
+        : '';
       for (const [href, label] of linkSets[path] || []) {
         const link = document.createElement('a');
-        link.href = href;
+        link.href = (path === '/login' || path === '/signup') ? `${href}${planQuery}` : href;
         link.textContent = label;
         links.append(link);
       }
@@ -350,12 +361,25 @@
       }
     }
 
+    async function initializePricing() {
+      let currentPlan = '';
+      let authenticated = false;
+      try {
+        const profile = await request('/api/auth/me');
+        currentPlan = profile.billing.plan.id;
+        authenticated = true;
+      } catch (error) {
+        if (error.status !== 401) throw error;
+      }
+      await loadPlans(undefined, currentPlan, authenticated);
+    }
+
     document.getElementById('loginForm').addEventListener('submit', async event => {
       event.preventDefault();
       formError.hidden = true;
       try {
         await request('/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(formData(event.currentTarget)) });
-        location.assign('/account');
+        location.assign(pricingReturnPath());
       } catch (error) { showError(formError, error); }
     });
     document.getElementById('signupForm').addEventListener('submit', async event => {
@@ -363,9 +387,15 @@
       formError.hidden = true;
       try {
         await request('/api/auth/signup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(formData(event.currentTarget)) });
-        location.assign('/account');
+        location.assign(pricingReturnPath());
       } catch (error) { showError(formError, error); }
     });
+    function pricingReturnPath() {
+      const plan = new URLSearchParams(location.search).get('plan');
+      return ['starter', 'pro', 'agence'].includes(plan)
+        ? `/pricing?plan=${encodeURIComponent(plan)}`
+        : '/account';
+    }
     document.getElementById('forgotForm').addEventListener('submit', async event => {
       event.preventDefault();
       formError.hidden = true;
