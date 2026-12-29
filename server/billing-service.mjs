@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { findPlanByPriceId, getPlanPriceId, plans } from './plans.config.mjs';
 
 function httpError(message, status) {
@@ -34,6 +34,57 @@ export class BillingService {
   requireStripe() {
     if (!this.stripe) throw httpError('La facturation n’est pas configurée pour le moment.', 503);
     return this.stripe;
+  }
+
+  canUseTestPlans(principal) {
+    const configuredToken = this.environment.BILLING_TESTER_ACCESS_TOKEN?.trim() || '';
+    if (configuredToken.length < 32) return false;
+    const principalEmail = typeof principal?.email === 'string'
+      ? principal.email.trim().toLowerCase()
+      : '';
+    const authorizedEmails = (this.environment.BILLING_TESTER_EMAILS || '')
+      .split(',')
+      .map(email => email.trim().toLowerCase())
+      .filter(Boolean);
+    return authorizedEmails.includes(principalEmail);
+  }
+
+  async activateTestPlan(planId, principal, accessToken) {
+    const configuredToken = this.environment.BILLING_TESTER_ACCESS_TOKEN?.trim() || '';
+    if (!this.canUseTestPlans(principal)) {
+      throw httpError('L’accès test n’est pas disponible pour ce compte.', 403);
+    }
+    if (typeof accessToken !== 'string' || accessToken.length > 256) {
+      throw httpError('Code d’accès test invalide.', 403);
+    }
+    const supplied = Buffer.from(accessToken);
+    const expected = Buffer.from(configuredToken);
+    if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) {
+      throw httpError('Code d’accès test invalide.', 403);
+    }
+    const plan = plans[planId];
+    if (!plan || plan.id === 'free') throw httpError('Sélectionnez un plan payant valide.', 400);
+
+    const existing = await this.database.query(
+      'SELECT stripe_customer_id, stripe_subscription_id FROM subscriptions WHERE workspace_id = ?',
+      [principal.billingWorkspaceId]
+    );
+    if (existing.rows[0]?.stripe_customer_id || existing.rows[0]?.stripe_subscription_id) {
+      throw httpError('Ce compte est déjà lié à un abonnement Stripe.', 409);
+    }
+    await this.database.query(
+      `INSERT INTO subscriptions (workspace_id, stripe_customer_id, stripe_subscription_id, plan_id, status, current_period_end, updated_at)
+       VALUES (?, NULL, NULL, ?, 'active', NULL, ?)
+       ON CONFLICT (workspace_id) DO UPDATE SET
+         stripe_customer_id = NULL,
+         stripe_subscription_id = NULL,
+         plan_id = excluded.plan_id,
+         status = excluded.status,
+         current_period_end = NULL,
+         updated_at = excluded.updated_at`,
+      [principal.billingWorkspaceId, plan.id, new Date().toISOString()]
+    );
+    return { plan: { id: plan.id, name: plan.name }, testOnly: true };
   }
 
   async checkout(planId, principal, appUrl) {
@@ -109,7 +160,7 @@ export class BillingService {
   async status(principal) {
     const [subscriptionResult, draftResult, dossierResult, exportResult] = await Promise.all([
       this.database.query(
-        'SELECT plan_id, status, current_period_end FROM subscriptions WHERE workspace_id = ?',
+        'SELECT plan_id, status, current_period_end, stripe_customer_id, stripe_subscription_id FROM subscriptions WHERE workspace_id = ?',
         [principal.billingWorkspaceId]
       ),
       this.database.query(
@@ -144,6 +195,10 @@ export class BillingService {
         multiWorkspace: plan.multiWorkspace,
         whiteLabelPdf: plan.whiteLabelPdf
       },
+      testOnly: Boolean(subscription
+        && !subscription.stripe_customer_id
+        && !subscription.stripe_subscription_id
+        && subscription.plan_id !== plans.free.id),
       status: subscription?.status || 'active',
       currentPeriodEnd: subscription?.current_period_end || null,
       usage: {

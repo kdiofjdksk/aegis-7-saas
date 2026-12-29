@@ -768,6 +768,7 @@ const server = createServer(async (request, response) => {
         ]);
         sendJson(response, 200, {
           user: { id: principal.id, email: principal.email },
+          testPlanAccess: billingService.canUseTestPlans(principal),
           currentWorkspace: { id: principal.workspaceId, billingWorkspaceId: principal.billingWorkspaceId, role: principal.role },
           billing,
           workspaces
@@ -839,7 +840,7 @@ const server = createServer(async (request, response) => {
         sendJson(response, 200, await billingService.verifyCheckout(url.searchParams.get('session_id'), principal));
         return;
       }
-      if (request.method !== 'POST' || !['/api/billing/checkout', '/api/billing/portal'].includes(url.pathname)) {
+      if (request.method !== 'POST' || !['/api/billing/checkout', '/api/billing/portal', '/api/billing/test-plan'].includes(url.pathname)) {
         sendJson(response, 404, { error: 'Route introuvable.' });
         return;
       }
@@ -851,7 +852,10 @@ const server = createServer(async (request, response) => {
         sendJson(response, 429, { error: 'Trop de tentatives. Réessayez plus tard.' });
         return;
       }
-      if (url.pathname === '/api/billing/checkout') {
+      if (url.pathname === '/api/billing/test-plan') {
+        const body = await readJsonBody(request);
+        sendJson(response, 200, await billingService.activateTestPlan(body.planId, principal, body.accessToken));
+      } else if (url.pathname === '/api/billing/checkout') {
         const body = await readJsonBody(request);
         sendJson(response, 200, await billingService.checkout(body.planId, principal, requestAppUrl(request, host)));
       } else {

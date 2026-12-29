@@ -110,6 +110,54 @@ test('public legal pages render configured details safely and landing links to p
   }
 });
 
+test('private billing tester can activate plans without Stripe, but other accounts cannot', async t => {
+  const accessToken = 'test-secret-with-at-least-thirty-two-characters';
+  const { baseUrl } = await startServer(t, {
+    environment: {
+      BILLING_TESTER_EMAILS: 'billing-tester@example.test',
+      BILLING_TESTER_ACCESS_TOKEN: accessToken
+    }
+  });
+  async function signup(email) {
+    const response = await fetch(`${baseUrl}/api/auth/signup`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: baseUrl },
+      body: JSON.stringify({ email, password: 'Strong-Aegis-Password-2030!' })
+    });
+    assert.equal(response.status, 201);
+    return response.headers.get('set-cookie').split(';')[0];
+  }
+
+  const testerCookie = await signup('billing-tester@example.test');
+  const testerProfile = await fetch(`${baseUrl}/api/auth/me`, { headers: { cookie: testerCookie } });
+  assert.equal((await testerProfile.json()).testPlanAccess, true);
+
+  const activate = token => fetch(`${baseUrl}/api/billing/test-plan`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: baseUrl, cookie: testerCookie },
+    body: JSON.stringify({ planId: 'pro', accessToken: token })
+  });
+  assert.equal((await activate('incorrect-access-token')).status, 403);
+  const activated = await activate(accessToken);
+  assert.equal(activated.status, 200);
+  assert.deepEqual(await activated.json(), { plan: { id: 'pro', name: 'Pro' }, testOnly: true });
+
+  const statusResponse = await fetch(`${baseUrl}/api/billing/status`, { headers: { cookie: testerCookie } });
+  const billing = await statusResponse.json();
+  assert.equal(billing.plan.id, 'pro');
+  assert.equal(billing.testOnly, true);
+
+  const ordinaryCookie = await signup('ordinary-user@example.test');
+  const ordinaryProfile = await fetch(`${baseUrl}/api/auth/me`, { headers: { cookie: ordinaryCookie } });
+  assert.equal((await ordinaryProfile.json()).testPlanAccess, false);
+  const denied = await fetch(`${baseUrl}/api/billing/test-plan`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: baseUrl, cookie: ordinaryCookie },
+    body: JSON.stringify({ planId: 'agence', accessToken })
+  });
+  assert.equal(denied.status, 403);
+});
+
 test('real HTTP smoke: POST /api/generate falls back with HTTP 200 for the unauthenticated free plan', async t => {
   const { baseUrl } = await startServer(t);
   const response = await fetch(`${baseUrl}/api/generate`, {

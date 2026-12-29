@@ -154,6 +154,10 @@
       <div class="eyebrow">Plans AEGIS-7</div>
       <h1>Des limites claires, sans promesse de résultat.</h1>
       <p class="intro">Le paiement s’effectue sur Stripe. Les dossiers et exports inclus sont décomptés côté serveur.</p>
+      <div class="card stack" id="testPlanControls" hidden>
+        <div><h2>Accès test privé</h2><p class="muted small">Visible uniquement au compte autorisé. Les plans sélectionnés ici ne déclenchent aucun paiement Stripe.</p></div>
+        <label>Code d’accès test<input id="testPlanAccessToken" type="password" autocomplete="off"></label>
+      </div>
       <div class="plans" id="plansList"></div>
       <div id="pricingError" class="error" role="alert" hidden></div>
     </section>
@@ -191,7 +195,7 @@
     function formData(form) {
       return Object.fromEntries(new FormData(form).entries());
     }
-    async function loadPlans(container = document.getElementById('plansList'), currentPlan = '', authenticated = false) {
+    async function loadPlans(container = document.getElementById('plansList'), currentPlan = '', authenticated = false, testPlanAccess = false) {
       const { plans } = await request('/api/plans');
       container.replaceChildren();
       for (const plan of plans) {
@@ -217,7 +221,11 @@
           const button = document.createElement('button');
           button.className = currentPlan === plan.id ? 'secondary' : 'primary';
           button.type = 'button';
-          button.textContent = currentPlan === plan.id ? 'Plan actuel' : authenticated ? 'Choisir ce plan' : 'Se connecter pour choisir';
+          button.textContent = currentPlan === plan.id
+            ? 'Plan actuel'
+            : testPlanAccess
+              ? 'Activer sans paiement'
+              : authenticated ? 'Choisir ce plan' : 'Se connecter pour choisir';
           button.disabled = currentPlan === plan.id;
           button.addEventListener('click', async () => {
             if (!authenticated) {
@@ -227,6 +235,18 @@
             const error = document.getElementById('pricingError');
             error.hidden = true;
             try {
+              if (testPlanAccess) {
+                await request('/api/billing/test-plan', {
+                  method: 'POST',
+                  headers: { 'content-type': 'application/json' },
+                  body: JSON.stringify({
+                    planId: plan.id,
+                    accessToken: document.getElementById('testPlanAccessToken').value
+                  })
+                });
+                location.assign('/account?testPlan=1');
+                return;
+              }
               const { url } = await request('/api/billing/checkout', {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
@@ -261,9 +281,9 @@
       const usage = billing.usage;
       document.getElementById('billingSummary').textContent = billing.plan.id === 'free'
         ? `Plan Free · ${usage.draftsLifetime}/${usage.draftsLifetimeLimit} brouillons utilisés · ${usage.completeExportsMonthlyLimit} export complet par mois.`
-        : `Plan ${billing.plan.name} · ${usage.completeDossiersThisMonth}/${usage.completeDossiersMonthlyLimit} dossiers complets ce mois-ci · ${usage.completeExportsThisMonth}/${usage.completeExportsMonthlyLimit} exports complets.`;
+        : `Plan ${billing.plan.name} · ${usage.completeDossiersThisMonth}/${usage.completeDossiersMonthlyLimit} dossiers complets ce mois-ci · ${usage.completeExportsThisMonth}/${usage.completeExportsMonthlyLimit} exports complets.${billing.testOnly ? ' Accès de test sans facturation.' : ''}`;
       const portal = document.getElementById('portalButton');
-      portal.hidden = billing.plan.id === 'free';
+      portal.hidden = billing.plan.id === 'free' || billing.testOnly;
       portal.onclick = async event => {
         event.preventDefault();
         try {
@@ -364,14 +384,21 @@
     async function initializePricing() {
       let currentPlan = '';
       let authenticated = false;
+      let testPlanAccess = false;
       try {
         const profile = await request('/api/auth/me');
         currentPlan = profile.billing.plan.id;
         authenticated = true;
+        testPlanAccess = profile.testPlanAccess === true;
       } catch (error) {
         if (error.status !== 401) throw error;
       }
-      await loadPlans(undefined, currentPlan, authenticated);
+      document.getElementById('testPlanControls').hidden = !testPlanAccess;
+      if (testPlanAccess) {
+        document.querySelector('#pricingView > .intro').textContent =
+          'Accès test privé : les plans activés depuis cette page ne déclenchent pas de paiement.';
+      }
+      await loadPlans(undefined, currentPlan, authenticated, testPlanAccess);
     }
 
     document.getElementById('loginForm').addEventListener('submit', async event => {
