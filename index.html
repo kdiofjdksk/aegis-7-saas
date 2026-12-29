@@ -172,6 +172,7 @@
     .modal-backdrop.open { display: flex; }
     .modal { width: min(620px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; background: #172528; border: 1px solid #405253; border-radius: 5px; box-shadow: 0 22px 70px #0008; }
     .generated-modal { width: min(900px, 100%); }
+    .print-brand { display: none; }
     .modal-head { padding: 19px 21px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: flex-start; }
     .modal-title { font: 19px var(--serif); }
     .modal-desc { color: var(--muted); font-size: 10px; margin-top: 6px; }
@@ -229,6 +230,8 @@
     .marketing-links { display: flex; align-items: center; gap: 24px; }
     .marketing-links a, .marketing-signin { color: var(--muted); font-size: 11px; text-decoration: none; }
     .marketing-links a:hover, .marketing-signin:hover { color: var(--lime); }
+    .marketing-nav-actions { display: flex; align-items: center; gap: 13px; flex: 0 0 auto; }
+    .marketing-join { color: var(--lime); font-size: 10px; text-decoration: none; white-space: nowrap; }
     .marketing-content { max-width: 1180px; margin: auto; padding: 74px 28px 60px; }
     .marketing-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr); gap: 68px; align-items: center; }
     .marketing-eyebrow { color: var(--lime); font-size: 10px; text-transform: uppercase; letter-spacing: 1.7px; }
@@ -295,6 +298,7 @@
       #generatedBackdrop .modal { width: 100%; max-height: none; overflow: visible; border: 0; border-radius: 0; box-shadow: none; background: #fff; color: #111; }
       #generatedBackdrop .modal-head, #generatedBackdrop .modal-body { padding: 0 0 8mm; border-color: #ccc; }
       #generatedBackdrop .modal-title, #generatedBackdrop .modal-desc, #generatedBackdrop .generated-hint { color: #111; }
+      #generatedBackdrop .print-brand:not([hidden]) { display: block !important; margin: 0 0 8mm; color: #111; font: 18pt Georgia, "Times New Roman", serif; }
       #generatedBackdrop .generated-controls, #generatedBackdrop .modal-foot, #generatedBackdrop .close-button { display: none !important; }
       #generatedBackdrop .dossier-section { color: #111; background: #fff; border: 0; border-bottom: 1px solid #bbb; border-radius: 0; padding: 0 0 8mm; margin-bottom: 8mm; }
       #generatedBackdrop .dossier-section h3, #generatedBackdrop .dossier-section h4 { color: #111; }
@@ -325,7 +329,9 @@
       .content { padding: 23px 15px 35px; }
       .marketing-nav { min-height: 64px; padding: 0 16px; gap: 10px; }
       .marketing-links { display: none; }
-      .marketing-nav > .button-primary { padding: 9px 10px; font-size: 9px; }
+      .marketing-nav-actions { gap: 9px; }
+      .marketing-nav-actions > .button-primary { display: none; }
+      .marketing-nav-actions .marketing-signin, .marketing-join { font-size: 9px; }
       .marketing-content { padding: 42px 16px 38px; }
       .marketing-hero { grid-template-columns: 1fr; gap: 29px; }
       .marketing h1 { max-width: 560px; font-size: 37px; }
@@ -398,8 +404,13 @@
         <a href="#features">Fonctionnalités</a>
         <a href="#method">Fonctionnement</a>
         <a href="#transparency">Transparence</a>
+        <a href="/pricing">Offres</a>
       </nav>
-      <button class="button-primary" id="openDemoTop" type="button">Ouvrir la démo</button>
+      <div class="marketing-nav-actions">
+        <a class="marketing-signin" href="/login">Connexion</a>
+        <a class="marketing-join" href="/signup">Créer un compte</a>
+        <button class="button-primary" id="openDemoTop" type="button">Ouvrir la démo</button>
+      </div>
     </header>
     <main class="marketing-content" id="top">
       <section class="marketing-hero">
@@ -443,7 +454,7 @@
       </section>
       <section class="marketing-section" id="transparency" aria-label="État et limites de la démonstration">
         <div class="honesty-panel">
-          <div><h2>Une démo honnête, sans promesse de gain.</h2><p>Cette version d’aperçu enregistre les dossiers dans le navigateur utilisé. Elle ne propose pas encore d’espaces d’équipe partagés ni de synchronisation cloud. L’indice ne prédit pas la décision de l’émetteur ; les pièces et règles applicables doivent être vérifiées.</p></div>
+          <div><h2>Une démo honnête, sans promesse de gain.</h2><p>L’espace de démonstration conserve ses dossiers dans ce navigateur. Un compte permet d’importer explicitement une copie vers un espace cloud; l’indice ne prédit pas la décision de l’émetteur et les pièces doivent être vérifiées.</p></div>
           <button class="button-primary" id="launchDemoFooter" type="button">Explorer le dossier fictif →</button>
         </div>
       </section>
@@ -466,7 +477,7 @@
       </div>
     </aside>
     <main class="main">
-      <header class="topbar"><div class="crumb">AEGIS-7 <span style="color:var(--dim)"> / </span> <b id="breadcrumb">Vue d’ensemble</b></div><div class="top-actions"><button class="app-home-link" id="returnToMarketing" type="button">Page de présentation</button><div class="top-status"><span class="pulse"></span>Stockage local actif</div></div></header>
+      <header class="topbar"><div class="crumb">AEGIS-7 <span style="color:var(--dim)"> / </span> <b id="breadcrumb">Vue d’ensemble</b></div><div class="top-actions"><button class="app-home-link" id="returnToMarketing" type="button">Page de présentation</button><a class="app-home-link" href="/account">Compte</a><div class="top-status"><span class="pulse"></span>Stockage local actif</div></div></header>
       <div class="content">
         <section class="page-heading">
           <div><div class="eyebrow"><span id="currentDate"></span> <span style="color:var(--dim)"> / </span> Opérations</div><h1>Chargebacks, sous contrôle.</h1><p class="subtitle">Suivez les litiges que vous avez enregistrés et les informations encore à réunir.</p></div>
@@ -562,7 +573,7 @@
   <div class="modal-backdrop" id="generatedBackdrop" role="dialog" aria-modal="true" aria-labelledby="generatedTitle">
     <div class="modal generated-modal">
       <div class="modal-head"><div><div class="modal-title" id="generatedTitle">Dossier de représentation</div><div class="modal-desc" id="generatedSubtitle">Brouillon généré par Gemini</div></div><button class="close-button" id="closeGenerated" aria-label="Fermer">×</button></div>
-      <div class="modal-body"><p class="generated-hint">Vérifiez les faits et les pièces avant soumission. La section 4 peut être copiée séparément; l’export concerne le dossier complet.</p><div class="generated-controls"><button class="button-secondary" id="copyLetter">Copier la lettre (Section 4)</button><div class="export-menu-wrap"><button class="button-primary" id="exportMenuButton" aria-haspopup="menu" aria-expanded="false">Exporter / Imprimer <span aria-hidden="true">⌄</span></button><div class="export-menu" id="exportMenu" role="menu"><button id="printDraft" role="menuitem">Imprimer / Enregistrer PDF</button><button id="downloadDraftTxt" role="menuitem">Télécharger le dossier TXT</button></div></div></div><div class="detail-rule"></div><div class="dossier-document" id="dossierContent"></div></div>
+      <div class="modal-body"><div class="print-brand" id="printBrand" hidden></div><p class="generated-hint">Vérifiez les faits et les pièces avant soumission. La section 4 peut être copiée séparément; l’export concerne le dossier complet.</p><div class="generated-controls"><button class="button-secondary" id="copyLetter">Copier la lettre (Section 4)</button><div class="export-menu-wrap"><button class="button-primary" id="exportMenuButton" aria-haspopup="menu" aria-expanded="false">Exporter / Imprimer <span aria-hidden="true">⌄</span></button><div class="export-menu" id="exportMenu" role="menu"><button id="printDraft" role="menuitem">Imprimer / Enregistrer PDF</button><button id="downloadDraftTxt" role="menuitem">Télécharger le dossier TXT</button></div></div></div><div class="detail-rule"></div><div class="dossier-document" id="dossierContent"></div></div>
       <div class="modal-foot"><small>Pour créer un PDF, choisissez « Enregistrer au format PDF » dans la boîte d’impression.</small><button class="button-secondary" id="closeGeneratedFooter">Fermer</button></div>
     </div>
   </div>
@@ -694,11 +705,14 @@
     }
     function getEvidence(item) {
       const tracking = [item.carrier, item.trackingNumber].filter(Boolean).join(' · ');
+      const code = item.reasonCode.toUpperCase();
+      const uses3DS = (item.network === 'Visa' && /(?:^|[^A-Z0-9])10\.[34](?=$|[^A-Z0-9])/.test(code))
+        || (item.network === 'Mastercard' && /(?:^|[^A-Z0-9])(?:4837|4863)(?=$|[^A-Z0-9])/.test(code));
       return [
         { label: 'Date de commande', value: formatDate(item.orderDate), present: Boolean(item.orderDate) },
         { label: 'Date de livraison', value: formatDate(item.deliveryDate), present: Boolean(item.deliveryDate) },
         { label: 'Transporteur / suivi', value: tracking || 'Non renseigné', present: Boolean(item.carrier && item.trackingNumber) },
-        { label: 'Statut 3DS', value: threeDSLabels[item.threeDSStatus] || threeDSLabels.unknown, present: Boolean(item.threeDSStatus && item.threeDSStatus !== 'unknown') },
+        ...(uses3DS ? [{ label: 'Statut 3DS', value: threeDSLabels[item.threeDSStatus] || threeDSLabels.unknown, present: Boolean(item.threeDSStatus && item.threeDSStatus !== 'unknown') }] : []),
         { label: 'Preuve de livraison', value: deliveryProofLabels[item.deliveryProof] || deliveryProofLabels.unknown, present: Boolean(item.deliveryProof && item.deliveryProof !== 'unknown' && item.deliveryProof !== 'none') },
         { label: 'Adresse de livraison = facturation', value: item.deliveryAddressMatch === 'yes' ? 'Oui' : item.deliveryAddressMatch === 'no' ? 'Non' : 'Non renseigné', present: item.deliveryAddressMatch !== 'unknown' },
         { label: 'CGV / politique acceptée', value: item.refundPolicyAccepted === 'yes' ? 'Oui' : item.refundPolicyAccepted === 'no' ? 'Non' : 'Non renseigné', present: item.refundPolicyAccepted !== 'unknown' },
@@ -1244,12 +1258,21 @@
     }
     function showGeneratedDossier(dossier, item) {
       currentDossier = dossier;
-      const letterParts = [dossier.letter.subject, dossier.letter.recipient, ...dossier.letter.sections.map(section => `${section.title}\n${section.body}`)];
+      document.getElementById('printBrand').hidden = true;
+      document.getElementById('printBrand').textContent = '';
+      const isPreview = dossier.accessLevel === 'preview';
+      const letterParts = dossier.letter
+        ? [dossier.letter.subject, dossier.letter.recipient, ...dossier.letter.sections.map(section => `${section.title}\n${section.body}`)]
+        : [];
       generatedLetter = letterParts.filter(Boolean).join('\n\n');
       const engineLabel = ['deterministic', 'deterministic_fallback'].includes(dossier.engineUsed)
         ? 'Analyse déterministe de secours'
         : 'Analyse Gemini';
+      document.getElementById('generatedTitle').textContent = isPreview ? 'Aperçu du dossier' : 'Dossier de représentation';
       document.getElementById('generatedSubtitle').textContent = `${engineLabel} · Commande #${item.orderId} · ${item.network} · ${item.reasonCode}`;
+      document.querySelector('.generated-hint').textContent = isPreview
+        ? 'Aperçu gratuit : diagnostic, priorité et pièces manquantes. La lettre et les exports complets nécessitent un abonnement.'
+        : 'Vérifiez les faits et les pièces avant soumission. La section 4 peut être copiée séparément; l’export concerne le dossier complet.';
       dossierContent.replaceChildren();
 
       const diagnostic = dossierSection('1. Diagnostic tactique');
@@ -1266,7 +1289,7 @@
       ['Pièce', 'Statut', 'Objection probable', 'Contre-argument factuel'].forEach(label => auditHeader.append(element('th', label)));
       auditHead.append(auditHeader);
       const auditBody = element('tbody');
-      dossier.evidenceAudit.forEach(entry => {
+      (dossier.evidenceAudit || []).forEach(entry => {
         const row = element('tr');
         [entry.piece, entry.status, entry.issuerObjection, entry.counterArgument].forEach(value => row.append(element('td', value)));
         auditBody.append(row);
@@ -1274,41 +1297,59 @@
       auditTable.append(auditHead, auditBody);
       audit.append(auditTable);
 
-      const chronology = dossierSection('3. Chronologie des faits');
-      const events = [...dossier.timeline].sort((a, b) => {
-        const first = Date.parse(a.date);
-        const second = Date.parse(b.date);
-        return Number.isNaN(first) || Number.isNaN(second) ? 0 : first - second;
-      });
-      const timeline = element('ol');
-      events.forEach(entry => {
-        const point = element('li');
-        point.append(element('strong', entry.date ? `${entry.date} — ` : ''), document.createTextNode(entry.event));
-        if (entry.evidence) point.append(element('p', `Élément associé : ${entry.evidence}`));
-        timeline.append(point);
-      });
-      if (!events.length) timeline.append(element('li', '[DONNÉE MANQUANTE - À COMPLÉTER]'));
-      chronology.append(timeline);
+      if (Array.isArray(dossier.timeline)) {
+        const chronology = dossierSection('3. Chronologie des faits');
+        const events = [...dossier.timeline].sort((a, b) => {
+          const first = Date.parse(a.date);
+          const second = Date.parse(b.date);
+          return Number.isNaN(first) || Number.isNaN(second) ? 0 : first - second;
+        });
+        const timeline = element('ol');
+        events.forEach(entry => {
+          const point = element('li');
+          point.append(element('strong', entry.date ? `${entry.date} — ` : ''), document.createTextNode(entry.event));
+          if (entry.evidence) point.append(element('p', `Élément associé : ${entry.evidence}`));
+          timeline.append(point);
+        });
+        if (!events.length) timeline.append(element('li', '[DONNÉE MANQUANTE - À COMPLÉTER]'));
+        chronology.append(timeline);
+      }
 
-      const letter = dossierSection('4. Lettre de contestation');
-      addParagraph(letter, dossier.letter.subject);
-      addParagraph(letter, dossier.letter.recipient);
-      dossier.letter.sections.forEach(section => {
-        letter.append(element('h4', section.title));
-        addParagraph(letter, section.body);
-      });
+      if (dossier.letter) {
+        const letter = dossierSection('4. Lettre de contestation');
+        addParagraph(letter, dossier.letter.subject);
+        addParagraph(letter, dossier.letter.recipient);
+        dossier.letter.sections.forEach(section => {
+          letter.append(element('h4', section.title));
+          addParagraph(letter, section.body);
+        });
+      }
 
-      const checklist = dossierSection('5. Checklist des pièces jointes');
-      addList(checklist, 'Disponibles déclarées', dossier.checklist.available);
-      addList(checklist, 'À collecter', dossier.checklist.toCollect);
+      if (dossier.checklist) {
+        const checklist = dossierSection('5. Checklist des pièces jointes');
+        addList(checklist, 'Disponibles déclarées', dossier.checklist.available || []);
+        addList(checklist, 'À collecter', dossier.checklist.toCollect || []);
+      }
 
-      const financial = dossierSection('6. Synthèse financière honnête');
-      addParagraph(financial, `Montant brut potentiellement récupérable en cas de décision favorable : ${formatAmount(dossier.financial.grossAmount, dossier.financial.currency)}.`);
-      addParagraph(financial, dossier.financial.summary);
-      addParagraph(financial, 'L’issue dépend de la banque émettrice; aucun résultat n’est garanti.');
+      if (dossier.financial) {
+        const financial = dossierSection('6. Synthèse financière honnête');
+        addParagraph(financial, `Montant brut potentiellement récupérable en cas de décision favorable : ${formatAmount(dossier.financial.grossAmount, dossier.financial.currency)}.`);
+        addParagraph(financial, dossier.financial.summary);
+        addParagraph(financial, 'L’issue dépend de la banque émettrice; aucun résultat n’est garanti.');
+      }
+      if (isPreview) {
+        const upgrade = dossierSection('Préparer le dossier complet');
+        addParagraph(upgrade, 'Les plans payants incluent la lettre de contestation et les exports complets, dans la limite du quota mensuel.');
+        const plansLink = element('a', 'Découvrir les offres', 'button-primary');
+        plansLink.href = '/pricing';
+        upgrade.append(plansLink);
+      }
       const copyButton = document.getElementById('copyLetter');
+      copyButton.hidden = isPreview;
       copyButton.disabled = !generatedLetter;
       copyButton.textContent = 'Copier la lettre (Section 4)';
+      document.getElementById('exportMenuButton').hidden = isPreview;
+      closeExportMenu();
       generatedBackdrop.classList.add('open');
     }
     async function copyLetterToClipboard() {
@@ -1358,8 +1399,24 @@
       if (!event.target.closest('.export-menu-wrap')) closeExportMenu();
     });
     document.getElementById('copyLetter').addEventListener('click', copyLetterToClipboard);
-    document.getElementById('printDraft').addEventListener('click', () => {
+    document.getElementById('printDraft').addEventListener('click', async () => {
       closeExportMenu();
+      if (currentDossier?.plan === 'agence') {
+        try {
+          const response = await fetch('/api/auth/me');
+          const profile = response.ok ? await response.json() : null;
+          const workspaceName = profile?.workspaces?.find(workspace => workspace.selected)?.name;
+          if (profile?.billing?.plan.id !== 'agence' || typeof workspaceName !== 'string' || !workspaceName.trim()) {
+            throw new Error('Impossible de vérifier le nom de l’espace Agence pour ce PDF.');
+          }
+          const printBrand = document.getElementById('printBrand');
+          printBrand.textContent = workspaceName;
+          printBrand.hidden = false;
+        } catch (error) {
+          showToast(error instanceof Error ? error.message : 'Impossible de préparer le PDF personnalisé.');
+          return;
+        }
+      }
       window.print();
     });
     document.getElementById('downloadDraftTxt').addEventListener('click', () => {
@@ -1644,7 +1701,8 @@
           throw new Error('Réponse invalide du service. Réessayez plus tard.');
         }
         if (!response.ok) throw new Error(typeof result.error === 'string' ? result.error : 'La génération a échoué. Réessayez plus tard.');
-        if (!result.dossier || typeof result.dossier !== 'object' || !result.dossier.diagnostic || !result.dossier.letter) {
+        if (!result.dossier || typeof result.dossier !== 'object' || !result.dossier.diagnostic
+          || (result.dossier.accessLevel !== 'preview' && !result.dossier.letter)) {
           throw new Error('Le dossier reçu ne respecte pas le format attendu. Réessayez.');
         }
         showGeneratedDossier(result.dossier, item);

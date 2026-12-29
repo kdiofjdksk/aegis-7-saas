@@ -5,8 +5,16 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "check": "node --check server.mjs",
+    "check": "node scripts/check.mjs",
+    "build": "npm run check",
     "test": "node --test"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "better-sqlite3": "^12.4.1",
+    "nodemailer": "^11.4.1",
+    "pg": "^8.16.3",
+    "stripe": "^18.5.0"
   },
   "engines": {
     "node": ">=20"

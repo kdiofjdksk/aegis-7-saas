@@ -2,10 +2,18 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { isIP } from 'node:net';
+import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import Stripe from 'stripe';
 import { GeminiRuntime } from './gemini-runtime.mjs';
 import { containsLuhnCardNumber, GeminiShield } from './server/gemini-shield.mjs';
-import { calculateEvidenceScore, getDisputeTactic } from './dispute-strategy.mjs';
+import { AuthService } from './server/auth-service.mjs';
+import { BillingService } from './server/billing-service.mjs';
+import { Database } from './server/database.mjs';
+import { createPasswordResetMailer } from './server/mailer.mjs';
+import { plans, publicPlans } from './server/plans.config.mjs';
+import { WorkspaceService } from './server/workspace-service.mjs';
+import { calculateEvidenceScore, getDisputeTactic, getPriorityEvidence } from './dispute-strategy.mjs';
 import { generateDeterministicDossier } from './dossier-engine.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -21,6 +29,8 @@ const dailyRateLimit = 30;
 const dailyRateWindowMs = 24 * 60 * 60_000;
 const bodyLimitBytes = 32 * 1024;
 const requestsByAddress = new Map();
+const authRequestsByAddress = new Map();
+const anonymousDraftsByAddress = new Map();
 let rateLimitMaintenanceCounter = 0;
 const allowedHosts = new Set([
   `127.0.0.1:${port}`,
@@ -75,7 +85,7 @@ function validateDateField(payload, key, required = false) {
   return value;
 }
 
-async function readJsonBody(request) {
+async function readJsonBody(request, maxBytes = bodyLimitBytes) {
   if (!request.headers['content-type']?.toLowerCase().startsWith('application/json')) {
     throw invalidRequest('Le format de la requête est invalide.');
   }
@@ -83,7 +93,7 @@ async function readJsonBody(request) {
   let size = 0;
   for await (const chunk of request) {
     size += chunk.length;
-    if (size > bodyLimitBytes) {
+    if (size > maxBytes) {
       throw Object.assign(new Error('La requête est trop volumineuse.'), { status: 413 });
     }
     chunks.push(chunk);
@@ -93,6 +103,17 @@ async function readJsonBody(request) {
   } catch {
     throw invalidRequest('Le format de la requête est invalide.');
   }
+}
+
+async function readRawBody(request, maxBytes = 1_000_000) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size > maxBytes) throw Object.assign(new Error('La requête est trop volumineuse.'), { status: 413 });
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
 }
 
 function normalizeCase(payload) {
@@ -163,6 +184,73 @@ function normalizeCase(payload) {
   };
 }
 
+function normalizeImportedCase(payload) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload) || containsLuhnCardNumber(payload)) {
+    throw invalidRequest('Un dossier contient des données invalides ou un numéro de carte.');
+  }
+  const allowedFields = new Set([
+    'id', 'orderId', 'network', 'reasonCode', 'amount', 'currency', 'dueDate', 'orderDate',
+    'deliveryDate', 'carrier', 'trackingNumber', 'threeDSStatus', 'customerCommunications',
+    'deliveryAddressMatch', 'deliveryProof', 'refundPolicyAccepted', 'country', 'ce30Available',
+    'letterLanguage', 'createdAt', 'isExample', 'evidence'
+  ]);
+  if (Object.keys(payload).some(key => !allowedFields.has(key))) throw invalidRequest('Un dossier contient un champ non autorisé.');
+  const orderId = validateStringField(payload, 'orderId', 100, { required: true });
+  const network = validateStringField(payload, 'network', 20, { required: true, values: ['Visa', 'Mastercard', 'Amex'] });
+  const reasonCode = validateStringField(payload, 'reasonCode', 120, { required: true });
+  if (typeof payload.amount !== 'number' || !Number.isFinite(payload.amount) || payload.amount <= 0 || payload.amount > 10_000_000) {
+    throw invalidRequest('Le montant du dossier est invalide.');
+  }
+  const currency = validateStringField(payload, 'currency', 3) || 'EUR';
+  if (!/^[A-Z]{3}$/.test(currency)) throw invalidRequest();
+  const evidenceInput = payload.evidence === undefined ? [] : payload.evidence;
+  if (!Array.isArray(evidenceInput) || evidenceInput.length > 30) throw invalidRequest();
+  const evidence = evidenceInput.map(item => {
+    if (!item || typeof item !== 'object' || Array.isArray(item) || Object.keys(item).some(key => !['label', 'present', 'value'].includes(key))) {
+      throw invalidRequest();
+    }
+    if (typeof item.present !== 'boolean') throw invalidRequest();
+    return {
+      label: validateStringField(item, 'label', 160, { required: true }),
+      present: item.present,
+      value: validateStringField(item, 'value', 600)
+    };
+  });
+  if (payload.ce30Available !== undefined && typeof payload.ce30Available !== 'boolean') throw invalidRequest();
+  if (payload.isExample !== undefined && typeof payload.isExample !== 'boolean') throw invalidRequest();
+  const createdAt = typeof payload.createdAt === 'string' && !Number.isNaN(Date.parse(payload.createdAt))
+    ? new Date(payload.createdAt).toISOString()
+    : new Date().toISOString();
+  return {
+    localId: typeof payload.id === 'string' ? payload.id.slice(0, 100) : '',
+    orderId,
+    network,
+    reasonCode,
+    amount: payload.amount,
+    currency,
+    dueDate: validateDateField({ date: payload.dueDate || '' }, 'date'),
+    orderDate: validateDateField({ date: payload.orderDate || '' }, 'date'),
+    deliveryDate: validateDateField({ date: payload.deliveryDate || '' }, 'date'),
+    carrier: validateStringField(payload, 'carrier', 120),
+    trackingNumber: validateStringField(payload, 'trackingNumber', 160),
+    threeDSStatus: validateStringField(payload, 'threeDSStatus', 20, {
+      values: ['unknown', 'authenticated', 'attempted', 'failed', 'not_used']
+    }) || 'unknown',
+    customerCommunications: validateStringField(payload, 'customerCommunications', 4000),
+    deliveryAddressMatch: validateStringField(payload, 'deliveryAddressMatch', 12, { values: ['unknown', 'yes', 'no'] }) || 'unknown',
+    deliveryProof: validateStringField(payload, 'deliveryProof', 24, {
+      values: ['unknown', 'signed', 'tracking_delivered', 'pickup_id', 'digital_log', 'none']
+    }) || 'unknown',
+    refundPolicyAccepted: validateStringField(payload, 'refundPolicyAccepted', 12, { values: ['unknown', 'yes', 'no'] }) || 'unknown',
+    country: validateStringField(payload, 'country', 80),
+    ce30Available: payload.ce30Available === true,
+    letterLanguage: validateStringField(payload, 'letterLanguage', 2, { values: ['fr', 'en'] }) || 'fr',
+    createdAt,
+    isExample: payload.isExample === true,
+    evidence
+  };
+}
+
 function buildUserPrompt(caseData) {
   const letterLanguageInstructions = caseData.letterLanguage === 'en'
     ? 'Write every part of the representation letter (subject, recipient, sections I-V) in English only. Translate relevant facts from French inputs; preserve proper nouns, order identifiers and exact reason codes. Do not copy French descriptive phrases into the letter. Keep the rest of the report in French.'
@@ -199,6 +287,66 @@ function isRateLimited(address) {
     }
   }
   return false;
+}
+
+function isAuthRateLimited(address) {
+  const now = Date.now();
+  const recent = (authRequestsByAddress.get(address) || []).filter(time => now - time < dailyRateWindowMs);
+  if (recent.filter(time => now - time < shortRateWindowMs).length >= shortRateLimit || recent.length >= dailyRateLimit) {
+    authRequestsByAddress.set(address, recent);
+    return true;
+  }
+  recent.push(now);
+  authRequestsByAddress.set(address, recent);
+  if (authRequestsByAddress.size > 10_000) {
+    for (const [client, timestamps] of authRequestsByAddress) {
+      const active = timestamps.filter(time => now - time < dailyRateWindowMs);
+      if (active.length) authRequestsByAddress.set(client, active);
+      else authRequestsByAddress.delete(client);
+    }
+  }
+  return false;
+}
+
+function isSameOrigin(request, host) {
+  const origin = request.headers.origin;
+  if (typeof origin !== 'string') return false;
+  try {
+    const parsed = new URL(origin);
+    return ['http:', 'https:'].includes(parsed.protocol) && parsed.host.toLowerCase() === host;
+  } catch {
+    return false;
+  }
+}
+
+function requestAppUrl(request, host) {
+  const configured = process.env.PUBLIC_APP_URL?.trim();
+  if (configured) {
+    try {
+      const parsed = new URL(configured);
+      if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error();
+      if ((process.env.NODE_ENV === 'production' || renderHostname) && parsed.protocol !== 'https:') throw new Error();
+      return parsed.origin;
+    } catch {
+      throw Object.assign(new Error('L’URL publique de l’application n’est pas configurée correctement.'), { status: 503 });
+    }
+  }
+  const protocol = process.env.NODE_ENV === 'production' || renderHostname ? 'https:' : 'http:';
+  return `${protocol}//${host}`;
+}
+
+function sendRouteError(response, error, genericMessage = 'Une erreur est survenue. Réessayez plus tard.') {
+  const status = Number.isInteger(error?.status) && error.status >= 400 && error.status <= 599 ? error.status : 500;
+  if (status >= 500) {
+    console.error('API request failed.', {
+      status,
+      type: typeof error?.name === 'string' ? error.name : 'Error'
+    });
+  }
+  const safePublicMessage = typeof error?.publicMessage === 'string' ? error.publicMessage : '';
+  sendJson(response, status, {
+    error: status >= 500 ? (safePublicMessage || genericMessage) : error.message
+  });
 }
 
 function getClientAddress(request) {
@@ -363,6 +511,31 @@ function normalizeStructuredDossier(value, caseData) {
 
 await loadLocalEnvironment();
 
+const database = await Database.open();
+const passwordResetMailer = createPasswordResetMailer(process.env);
+if (process.env.SMTP_URL && !passwordResetMailer) {
+  console.error('Password reset email is disabled; SMTP_FROM is not configured.');
+}
+const authService = new AuthService({
+  database,
+  sendResetEmail: passwordResetMailer,
+  secureCookies: process.env.NODE_ENV === 'production' || Boolean(renderHostname)
+});
+let stripeClient = null;
+if (process.env.STRIPE_SECRET_KEY?.trim()) {
+  try {
+    stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY.trim());
+  } catch (error) {
+    console.error('Stripe configuration could not be initialized.', { type: error?.name || 'Error' });
+  }
+}
+const billingService = new BillingService({
+  database,
+  stripe: stripeClient,
+  webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || ''
+});
+const workspaceService = new WorkspaceService({ database });
+
 function positiveIntegerSetting(name, fallback, maximum) {
   const parsed = Number(process.env[name]);
   return Number.isInteger(parsed) && parsed > 0 && parsed <= maximum ? parsed : fallback;
@@ -429,6 +602,49 @@ async function generateDossier(caseData, user) {
   });
 }
 
+function requirePrincipal(principal) {
+  if (!principal) throw Object.assign(new Error('Connectez-vous pour continuer.'), { status: 401 });
+  return principal;
+}
+
+function freePreview(dossier, caseData) {
+  const priority = getPriorityEvidence(caseData);
+  const evidenceAudit = [...dossier.evidenceAudit];
+  if (!priority.startsWith('Dossier bien renseigné :')
+    && !evidenceAudit.some(entry => entry.piece === priority)) {
+    evidenceAudit.push({
+      piece: priority,
+      status: 'MANQUANTE',
+      issuerObjection: 'Cette pièce prioritaire n’est pas déclarée disponible dans le dossier.',
+      counterArgument: 'Aucun contre-argument documentaire ne peut être formulé avant collecte de cette pièce.'
+    });
+  }
+  return {
+    diagnostic: dossier.diagnostic,
+    evidenceAudit,
+    checklist: {
+      ...dossier.checklist,
+      toCollect: evidenceAudit.filter(entry => entry.status === 'MANQUANTE').map(entry => entry.piece)
+    },
+    evidenceScore: dossier.evidenceScore,
+    engineUsed: dossier.engineUsed,
+    fallbackReason: dossier.fallbackReason,
+    accessLevel: 'preview',
+    plan: plans.free.id
+  };
+}
+
+function sendHtml(response, html) {
+  response.writeHead(200, {
+    'content-type': 'text/html; charset=utf-8',
+    'cache-control': 'no-store',
+    'content-security-policy': "default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'no-referrer'
+  });
+  response.end(html);
+}
+
 const server = createServer(async (request, response) => {
   const host = request.headers.host?.toLowerCase();
   if (!host || !allowedHosts.has(host)) {
@@ -437,38 +653,292 @@ const server = createServer(async (request, response) => {
   }
 
   const url = new URL(request.url, `http://${host}`);
+  const clientAddress = getClientAddress(request);
+
   if (request.method === 'GET' && url.pathname === '/favicon.ico') {
     response.writeHead(204, { 'cache-control': 'public, max-age=86400' });
     response.end();
     return;
   }
-  if (request.method === 'GET' && url.pathname === '/') {
+  if (request.method === 'GET' && (url.pathname === '/' || url.pathname === '/app')) {
     try {
-      const html = await readFile(join(root, 'index.html'));
-      response.writeHead(200, {
-        'content-type': 'text/html; charset=utf-8',
-        'cache-control': 'no-store',
-        'content-security-policy': "default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
-        'x-content-type-options': 'nosniff',
-        'referrer-policy': 'no-referrer'
-      });
-      response.end(html);
+      sendHtml(response, await readFile(join(root, 'index.html')));
     } catch {
       sendJson(response, 500, { error: 'Impossible de charger l’application.' });
     }
     return;
   }
-
+  if (request.method === 'GET' && ['/signup', '/login', '/forgot-password', '/reset-password', '/account', '/pricing'].includes(url.pathname)) {
+    try {
+      sendHtml(response, await readFile(join(root, 'account.html')));
+    } catch {
+      sendJson(response, 500, { error: 'Impossible de charger la page de compte.' });
+    }
+    return;
+  }
   if (request.method === 'GET' && (url.pathname === '/health' || url.pathname === '/api/health')) {
     sendJson(response, 200, { status: 'ok' });
     return;
   }
-
+  if (request.method === 'GET' && url.pathname === '/api/plans') {
+    sendJson(response, 200, { plans: publicPlans() });
+    return;
+  }
   if (request.method === 'GET' && url.pathname === '/api/demo/dossier') {
-    sendJson(response, 200, {
-      case: demoCase,
-      dossier: generateDeterministicDossier(demoCase)
-    });
+    sendJson(response, 200, { case: demoCase, dossier: generateDeterministicDossier(demoCase) });
+    return;
+  }
+
+  if (request.method === 'POST' && url.pathname === '/api/webhooks/stripe') {
+    if (!stripeClient || !process.env.STRIPE_WEBHOOK_SECRET) {
+      sendJson(response, 503, { error: 'Le traitement des paiements n’est pas configuré.' });
+      return;
+    }
+    try {
+      const rawBody = await readRawBody(request);
+      let event;
+      try {
+        event = stripeClient.webhooks.constructEvent(
+          rawBody,
+          request.headers['stripe-signature'],
+          process.env.STRIPE_WEBHOOK_SECRET
+        );
+      } catch {
+        sendJson(response, 400, { error: 'Signature Stripe invalide.' });
+        return;
+      }
+      const result = await billingService.handleWebhook(event);
+      sendJson(response, 200, { received: true, duplicate: result.duplicate });
+    } catch (error) {
+      sendRouteError(response, error, 'Impossible de traiter cet événement Stripe.');
+    }
+    return;
+  }
+
+  if (url.pathname.startsWith('/api/auth/')) {
+    if (request.method === 'GET' && url.pathname === '/api/auth/me') {
+      try {
+        const principal = requirePrincipal(await authService.principalFromRequest(request));
+        const [billing, workspaces] = await Promise.all([
+          billingService.status(principal),
+          workspaceService.list(principal)
+        ]);
+        sendJson(response, 200, {
+          user: { id: principal.id, email: principal.email },
+          currentWorkspace: { id: principal.workspaceId, billingWorkspaceId: principal.billingWorkspaceId, role: principal.role },
+          billing,
+          workspaces
+        });
+      } catch (error) {
+        sendRouteError(response, error);
+      }
+      return;
+    }
+    if (request.method !== 'POST' || ![
+      '/api/auth/signup',
+      '/api/auth/login',
+      '/api/auth/logout',
+      '/api/auth/forgot-password',
+      '/api/auth/reset-password'
+    ].includes(url.pathname)) {
+      sendJson(response, 404, { error: 'Route introuvable.' });
+      return;
+    }
+    if (!isSameOrigin(request, host)) {
+      sendJson(response, 403, { error: 'Origine non autorisée.' });
+      return;
+    }
+    if (isAuthRateLimited(clientAddress)) {
+      sendJson(response, 429, { error: 'Trop de tentatives. Réessayez plus tard.' });
+      return;
+    }
+    try {
+      if (url.pathname === '/api/auth/logout') {
+        await authService.logout(request);
+        response.setHeader('set-cookie', authService.sessionCookie('', { clear: true }));
+        sendJson(response, 200, { loggedOut: true });
+        return;
+      }
+      const body = await readJsonBody(request);
+      if (url.pathname === '/api/auth/signup') {
+        const result = await authService.signup(body);
+        response.setHeader('set-cookie', authService.sessionCookie(result.token));
+        sendJson(response, 201, { user: result.user, workspaceId: result.workspaceId });
+      } else if (url.pathname === '/api/auth/login') {
+        const result = await authService.login(body);
+        response.setHeader('set-cookie', authService.sessionCookie(result.token));
+        sendJson(response, 200, { user: result.user, workspaceId: result.workspaceId });
+      } else if (url.pathname === '/api/auth/forgot-password') {
+        if (!passwordResetMailer) {
+          throw Object.assign(new Error('La récupération par e-mail sera disponible après la configuration SMTP.'), { status: 503 });
+        }
+        await authService.forgotPassword(body.email, requestAppUrl(request, host));
+        sendJson(response, 200, { message: 'Si un compte correspond à cette adresse, un lien de réinitialisation a été envoyé.' });
+      } else {
+        await authService.resetPassword(body);
+        response.setHeader('set-cookie', authService.sessionCookie('', { clear: true }));
+        sendJson(response, 200, { reset: true });
+      }
+    } catch (error) {
+      sendRouteError(response, error);
+    }
+    return;
+  }
+
+  if (url.pathname.startsWith('/api/billing/')) {
+    try {
+      const principal = requirePrincipal(await authService.principalFromRequest(request));
+      if (request.method === 'GET' && url.pathname === '/api/billing/status') {
+        sendJson(response, 200, await billingService.status(principal));
+        return;
+      }
+      if (request.method === 'GET' && url.pathname === '/api/billing/verify-checkout') {
+        sendJson(response, 200, await billingService.verifyCheckout(url.searchParams.get('session_id'), principal));
+        return;
+      }
+      if (request.method !== 'POST' || !['/api/billing/checkout', '/api/billing/portal'].includes(url.pathname)) {
+        sendJson(response, 404, { error: 'Route introuvable.' });
+        return;
+      }
+      if (!isSameOrigin(request, host)) {
+        sendJson(response, 403, { error: 'Origine non autorisée.' });
+        return;
+      }
+      if (isAuthRateLimited(clientAddress)) {
+        sendJson(response, 429, { error: 'Trop de tentatives. Réessayez plus tard.' });
+        return;
+      }
+      if (url.pathname === '/api/billing/checkout') {
+        const body = await readJsonBody(request);
+        sendJson(response, 200, await billingService.checkout(body.planId, principal, requestAppUrl(request, host)));
+      } else {
+        sendJson(response, 200, await billingService.portal(principal, new URL('/account', requestAppUrl(request, host)).toString()));
+      }
+    } catch (error) {
+      sendRouteError(response, error, 'La demande de facturation a échoué. Vérifiez la configuration Stripe.');
+    }
+    return;
+  }
+
+  if (url.pathname.startsWith('/api/workspaces')) {
+    try {
+      const principal = requirePrincipal(await authService.principalFromRequest(request));
+      if (request.method === 'GET' && url.pathname === '/api/workspaces') {
+        sendJson(response, 200, { workspaces: await workspaceService.list(principal) });
+        return;
+      }
+      if (request.method !== 'POST' || !isSameOrigin(request, host)) {
+        sendJson(response, request.method === 'POST' ? 403 : 404, { error: request.method === 'POST' ? 'Origine non autorisée.' : 'Route introuvable.' });
+        return;
+      }
+      const selectMatch = url.pathname.match(/^\/api\/workspaces\/([^/]+)\/select$/);
+      if (selectMatch) {
+        await authService.selectWorkspace(request, decodeURIComponent(selectMatch[1]));
+        sendJson(response, 200, { selected: true });
+        return;
+      }
+      const memberMatch = url.pathname.match(/^\/api\/workspaces\/([^/]+)\/members$/);
+      if (memberMatch) {
+        const body = await readJsonBody(request);
+        const result = await workspaceService.addMember(principal, decodeURIComponent(memberMatch[1]), body.email);
+        sendJson(response, 201, result);
+        return;
+      }
+      if (url.pathname === '/api/workspaces') {
+        const body = await readJsonBody(request);
+        sendJson(response, 201, { workspace: await workspaceService.create(principal, body.name) });
+        return;
+      }
+      sendJson(response, 404, { error: 'Route introuvable.' });
+    } catch (error) {
+      sendRouteError(response, error);
+    }
+    return;
+  }
+
+  if (request.method === 'POST' && url.pathname === '/api/disputes/import') {
+    try {
+      if (!isSameOrigin(request, host)) throw Object.assign(new Error('Origine non autorisée.'), { status: 403 });
+      const principal = requirePrincipal(await authService.principalFromRequest(request));
+      const body = await readJsonBody(request, 512 * 1024);
+      if (!body || typeof body !== 'object' || Array.isArray(body)
+        || Object.keys(body).some(key => key !== 'cases')
+        || !Array.isArray(body.cases) || body.cases.length > 100) {
+        throw invalidRequest('Le fichier d’import est invalide (100 dossiers maximum).');
+      }
+      const cases = body.cases.map(normalizeImportedCase);
+      const imported = await database.transaction(async tx => {
+        let count = 0;
+        for (const item of cases) {
+          const result = await tx.query(
+            `INSERT INTO disputes (id, workspace_id, order_id, data_json, created_by, created_at)
+             VALUES (?, ?, ?, ?, ?, ?)
+             ON CONFLICT (workspace_id, order_id) DO NOTHING
+             RETURNING id`,
+            [randomUUID(), principal.workspaceId, item.orderId, JSON.stringify(item), principal.id, new Date().toISOString()]
+          );
+          if (result.rows[0]) count += 1;
+        }
+        return count;
+      });
+      sendJson(response, 200, { imported, duplicates: cases.length - imported });
+    } catch (error) {
+      sendRouteError(response, error);
+    }
+    return;
+  }
+
+  if (request.method === 'GET' && url.pathname === '/api/disputes') {
+    try {
+      const principal = requirePrincipal(await authService.principalFromRequest(request));
+      const result = await database.query(
+        'SELECT id, data_json, created_at FROM disputes WHERE workspace_id = ? ORDER BY created_at DESC LIMIT 500',
+        [principal.workspaceId]
+      );
+      sendJson(response, 200, {
+        disputes: result.rows.map(row => ({ id: row.id, createdAt: row.created_at, ...JSON.parse(row.data_json) }))
+      });
+    } catch (error) {
+      sendRouteError(response, error);
+    }
+    return;
+  }
+
+  const disputeMatch = url.pathname.match(/^\/api\/disputes\/([^/]+)$/);
+  if (request.method === 'GET' && disputeMatch) {
+    try {
+      const principal = requirePrincipal(await authService.principalFromRequest(request));
+      const result = await database.query(
+        'SELECT id, data_json, created_at FROM disputes WHERE id = ? AND workspace_id = ?',
+        [decodeURIComponent(disputeMatch[1]), principal.workspaceId]
+      );
+      if (!result.rows[0]) {
+        sendJson(response, 404, { error: 'Dossier introuvable.' });
+        return;
+      }
+      sendJson(response, 200, { dispute: { id: result.rows[0].id, createdAt: result.rows[0].created_at, ...JSON.parse(result.rows[0].data_json) } });
+    } catch (error) {
+      sendRouteError(response, error);
+    }
+    return;
+  }
+
+  const dossierMatch = url.pathname.match(/^\/api\/dossiers\/([^/]+)$/);
+  if (request.method === 'GET' && dossierMatch) {
+    try {
+      const principal = requirePrincipal(await authService.principalFromRequest(request));
+      const result = await database.query(
+        'SELECT id, data_json, created_at FROM generated_dossiers WHERE id = ? AND workspace_id = ?',
+        [decodeURIComponent(dossierMatch[1]), principal.workspaceId]
+      );
+      if (!result.rows[0]) {
+        sendJson(response, 404, { error: 'Dossier introuvable.' });
+        return;
+      }
+      sendJson(response, 200, { id: result.rows[0].id, createdAt: result.rows[0].created_at, dossier: JSON.parse(result.rows[0].data_json) });
+    } catch (error) {
+      sendRouteError(response, error);
+    }
     return;
   }
 
@@ -482,8 +952,7 @@ const server = createServer(async (request, response) => {
       });
       response.end(source);
     } catch (error) {
-      console.error('Unable to load the strategy module.', error);
-      sendJson(response, 500, { error: 'Impossible de charger cette ressource.' });
+      sendRouteError(response, error, 'Impossible de charger cette ressource.');
     }
     return;
   }
@@ -492,48 +961,73 @@ const server = createServer(async (request, response) => {
     sendJson(response, 404, { error: 'Route introuvable.' });
     return;
   }
-
-  const origin = request.headers.origin;
-  if (origin) {
-    let originUrl;
-    try {
-      originUrl = new URL(origin);
-    } catch {
-      sendJson(response, 403, { error: 'Origine non autorisée.' });
-      return;
-    }
-    if (!['http:', 'https:'].includes(originUrl.protocol) || originUrl.host.toLowerCase() !== host) {
-      sendJson(response, 403, { error: 'Origine non autorisée.' });
-      return;
-    }
+  if (!isSameOrigin(request, host)) {
+    sendJson(response, 403, { error: 'Origine non autorisée.' });
+    return;
   }
-  if (isRateLimited(getClientAddress(request))) {
+  if (isRateLimited(clientAddress)) {
     sendJson(response, 429, { error: 'Limite de générations atteinte. Réessayez plus tard.' });
     return;
   }
 
   try {
+    const principal = await authService.principalFromRequest(request);
     const caseData = normalizeCase(await readJsonBody(request));
-    const dossier = await generateDossier(caseData, request.authenticatedUser || null);
-    sendJson(response, 200, { dossier });
-  } catch (error) {
-    if (error.status === 400 || error.status === 413) {
-      sendJson(response, error.status, { error: error.message });
+    const currentPlan = principal?.plan || plans.free.id;
+    if (currentPlan === plans.free.id) {
+      if (principal) {
+        const used = await billingService.consumeFreeDraft(principal);
+        if (used === null) throw Object.assign(new Error('La limite de trois brouillons du plan Free est atteinte.'), { status: 429 });
+      } else {
+        const anonymousCount = anonymousDraftsByAddress.get(clientAddress) || 0;
+        if (anonymousCount >= plans.free.draftsLifetime) {
+          throw Object.assign(new Error('La limite de trois brouillons gratuits est atteinte. Créez un compte ou consultez les offres.'), { status: 429 });
+        }
+        anonymousDraftsByAddress.set(clientAddress, anonymousCount + 1);
+      }
+    } else {
+      const quota = await billingService.consumePaidDossier(principal, currentPlan);
+      if (!quota) throw Object.assign(new Error('Le quota mensuel de votre abonnement est atteint.'), { status: 429 });
+    }
+
+    const dossier = await generateDossier(caseData, principal);
+    if (currentPlan === plans.free.id) {
+      sendJson(response, 200, { dossier: freePreview(dossier, caseData) });
       return;
     }
-    console.error('Dossier generation request failed.', {
-      status: error.status || 500,
-      type: typeof error.name === 'string' ? error.name : 'Error'
-    });
-    const status = error.status === 413 ? 413 : 500;
-    const message = status === 413
-      ? 'La requête est trop volumineuse.'
-      : 'Impossible de préparer le dossier pour le moment. Vérifiez les informations et réessayez.';
-    sendJson(response, status, { error: message });
+
+    const linkedDispute = principal
+      ? await database.query(
+        'SELECT id FROM disputes WHERE workspace_id = ? AND order_id = ?',
+        [principal.workspaceId, caseData.orderId]
+      )
+      : { rows: [] };
+    const dossierId = randomUUID();
+    const completeDossier = { ...dossier, accessLevel: 'full', plan: currentPlan };
+    await database.query(
+      `INSERT INTO generated_dossiers (id, workspace_id, dispute_id, data_json, engine_used, created_by, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        dossierId,
+        principal.workspaceId,
+        linkedDispute.rows[0]?.id || null,
+        JSON.stringify(completeDossier),
+        completeDossier.engineUsed,
+        principal.id,
+        new Date().toISOString()
+      ]
+    );
+    sendJson(response, 200, { dossier: { ...completeDossier, dossierId } });
+  } catch (error) {
+    sendRouteError(response, error, 'Impossible de préparer le dossier pour le moment. Vérifiez les informations et réessayez.');
   }
 });
 
+server.on('close', () => {
+  database.close().catch(error => console.error('Database shutdown failed.', { type: error?.name || 'Error' }));
+});
 server.listen(port, listenAddress, () => {
   console.log(`AEGIS-7 server listening on ${listenAddress}:${port}`);
   console.log(`Gemini model: ${getModel()}`);
+  console.log(`Database driver: ${database.kind}`);
 });

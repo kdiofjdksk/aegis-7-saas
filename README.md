@@ -1,53 +1,62 @@
 # AEGIS-7
 
-Prototype local de préparation de dossiers de litige e-commerce, avec génération de brouillon via l’API Gemini.
-
-## Page d’accueil et démonstration
-
-La route `/` présente AEGIS-7 et ouvre l’espace de travail via les boutons de démonstration. « Tester la démo fictive » charge un dossier clairement étiqueté comme exemple; il reste enregistré dans le `localStorage` de ce navigateur jusqu’à suppression. Cette page ne crée ni compte, ni espace partagé, ni abonnement : aucune transaction n’est déclenchée et les dossiers ne sont pas synchronisés.
+Prototype de préparation de dossiers de litige e-commerce, avec aperçu local, comptes, espaces de travail et abonnements Stripe.
 
 ## Démarrer en local
 
-1. Révoquez toute clé Gemini qui a été partagée dans une conversation ou un dépôt. Créez une nouvelle clé dans Google AI Studio.
-2. Copiez `.env.example` vers `.env` :
+1. Révoquez toute clé Gemini qui aurait été partagée ou publiée. Créez une clé neuve dans Google AI Studio.
+2. Copiez `.env.example` vers `.env` et renseignez les valeurs nécessaires :
 
    ```powershell
    Copy-Item .env.example .env
    ```
 
-3. Ouvrez `.env` et remplacez `GEMINI_API_KEY` par la nouvelle clé. `GOOGLE_API_KEY` reste accepté comme alias historique; `GEMINI_API_KEY` est prioritaire. Ne collez jamais de clé dans `index.html`.
-4. Lancez le serveur depuis ce dossier :
+3. Lancez le serveur :
 
    ```powershell
+   npm install
    npm start
    ```
 
-5. Ouvrez http://127.0.0.1:3000.
+4. Ouvrez http://127.0.0.1:3000.
 
-Le serveur lit `.env` au démarrage. Il peut démarrer sans clé Gemini ou clé Stripe; Stripe n’est pas encore intégré. Le contrôle de santé `/api/health` renvoie uniquement un état minimal, sans divulguer la configuration.
+En local, SQLite est créé dans `data/aegis-7.sqlite` si `DATABASE_URL` est absent; ce répertoire est ignoré par Git. Le serveur démarre sans clés Gemini, Stripe ou SMTP. La démo `/api/demo/dossier` est statique et ne déclenche aucun appel Gemini.
 
-## Dossiers locaux
+## Vérification
 
-Les dossiers, leur devise et les déclarations de pièces restent dans le `localStorage` du navigateur : ils ne sont ni synchronisés ni sauvegardés sur le serveur. L’écran Analyses ne lit que ces dossiers locaux. Téléchargez régulièrement une sauvegarde JSON; la restauration remplace les dossiers présents dans le navigateur. Un numéro de carte complet conforme à Luhn est refusé côté serveur; ne saisissez jamais de carte, CVV ou mot de passe.
+```powershell
+npm run check
+npm test
+npm run build
+```
 
-## Génération
+Le projet sert du HTML/CSS/JavaScript sans compilation front-end. `check` valide la syntaxe des modules et scripts intégrés aux pages; `build` exécute ce contrôle.
 
-Le bouton « Préparer le dossier » envoie les données validées du litige à `POST /api/generate`. Le serveur impose des limites par IP (8 appels par 15 minutes et 30 par jour). Tant qu’AEGIS-7 n’a pas d’authentification ni de validation d’abonnement côté serveur, toutes les requêtes utilisateur sont traitées comme gratuites et passent par le moteur déterministe local : aucune clé Gemini n’est consommée. Le runtime et le bouclier sont prêts pour un principal payant fourni par une authentification serveur de confiance; une valeur envoyée par le navigateur ne peut pas activer ce chemin.
+## Comptes et données
 
-Pour les appels autorisés, le serveur utilise l’API Interactions Gemini. Les variables optionnelles sont `GEMINI_MODEL` (défaut `gemini-4-hydrogen`), `GEMINI_THINKING_LEVEL` (`low`, `medium`, `high` ou `xhigh`, défaut `medium`), `GEMINI_MAX_OUTPUT_TOKENS` (défaut 8192, maximum 8192) et `GEMINI_TIMEOUT_MS` (défaut 21000). Le cache serveur est en mémoire, indexé par SHA-256 et valide 24 heures; les appels identiques en cours sont dédupliqués. La concurrence et les compteurs RPM/RPD sont bornés par processus. Aucune option de cache fournisseur n’est envoyée. Les PAN valides Luhn sont rejetés; les références, courriels, téléphones, adresses reconnues et CVV détectés sont neutralisés avant l’appel, puis les références neutralisées sont restaurées localement dans le dossier.
+Les routes `/signup`, `/login`, `/forgot-password`, `/reset-password`, `/account` et `/pricing` couvrent les comptes, la facturation et l’import explicite des dossiers locaux. Les mots de passe sont hachés avec bcrypt coût 12; les sessions utilisent des jetons opaques hachés en base et des cookies `HttpOnly`, `SameSite=Lax` (`Secure` en production). La récupération par e-mail nécessite `SMTP_URL` et `SMTP_FROM`.
 
-Une erreur fournisseur 400/402/403/404 n’est pas retentée (sauf adaptation ciblée d’un paramètre optionnel rejeté); 402/403 et les quotas journaliers ouvrent le circuit 15 minutes. Les erreurs 408, délais dépassés, 5xx et 429/minute ont au plus deux retries avec backoff/jitter dans le délai global. En cas d’échec, de clé absente, de circuit ouvert ou de JSON invalide, le moteur déterministe renvoie un dossier HTTP 200 avec un motif de secours non bloquant. Une panne de l’application, une requête invalide ou un limiteur IP saturé peut toujours produire une erreur 400/429/500; aucune implémentation ne garantit zéro erreur d’infrastructure. La route `GET /api/demo/dossier` renvoie un exemple fictif statique sans appel Gemini.
+En développement, configurez `DATABASE_URL` pour PostgreSQL si souhaité; sinon SQLite est utilisé. Hors développement local (dont Render), `DATABASE_URL` est obligatoire. Les routes de dossiers et de génération authentifiées appliquent l’isolation par `workspace_id`; l’import ignore les identifiants d’espace fournis par le navigateur. Les dossiers présents dans le `localStorage` restent locaux jusqu’à leur import volontaire.
 
-La clé reste côté serveur et n’est jamais incluse dans les logs. L’indice de complétude & solidité est calculé avec des pondérations déterministes par réseau et motif; il se fonde sur les informations et pièces déclarées, ne vérifie pas leur authenticité et ne prédit pas l’issue. Le montant contesté est exclu du calcul : le modifier ne change pas l’indice. Les preuves dérivées des champs du dossier ne sont pas recomptées comme pièces supplémentaires à l’enregistrement. Ces coefficients sont une heuristique produit, pas des règles de réseau ni des critères de victoire. Le montant affiché est brut et conditionnel; aucune probabilité de victoire n’est produite. Les exigences et pièces doivent être vérifiées auprès du processeur avant soumission.
+## Plans et Stripe
 
-Le contrôle de disponibilité minimal est accessible sur `/api/health` et renvoie uniquement `{ "status": "ok" }`.
+Les plans et quotas sont définis côté serveur dans `server/plans.config.mjs` :
 
-## Déployer sur Render
+- Free : 3 brouillons au total, 0 export complet par mois, moteur déterministe.
+- Starter : 5 dossiers complets par mois, 20,00 €/mois.
+- Pro : 25 dossiers complets par mois, 59,99 €/mois.
+- Agence : 150 dossiers complets par mois, 219,00 €/mois, jusqu’à 5 membres, espaces clients isolés et PDF personnalisé au nom de l’espace.
 
-Créez un service **Web Service** à partir du dépôt, avec `npm start` comme commande de démarrage. Render fournit `PORT` et `RENDER_EXTERNAL_HOSTNAME` automatiquement : le serveur écoute alors sur `0.0.0.0` et accepte l’adresse Render. `GEMINI_API_KEY` est facultative tant que le serveur ne reçoit pas de principal payant authentifié. `GEMINI_MODEL`, `GEMINI_THINKING_LEVEL`, `GEMINI_MAX_OUTPUT_TOKENS` et `GEMINI_TIMEOUT_MS` ont les valeurs par défaut documentées ci-dessus; l’ancien `GOOGLE_API_KEY` reste accepté comme alias.
+Pour activer les paiements, configurez `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, les Price IDs (`STRIPE_PRICE_STARTER_MONTHLY`, `STRIPE_PRICE_PRO_MONTHLY`, `STRIPE_PRICE_AGENCY_MONTHLY`; les noms historiques sont aussi pris en charge) et `PUBLIC_APP_URL`. Configurez dans Stripe le webhook `POST /api/webhooks/stripe` avec les événements Checkout, abonnement et facture pris en charge. La signature est vérifiée sur le corps brut et les événements sont idempotents. Sans clé Stripe, le serveur démarre normalement et les opérations de paiement répondent avec une erreur explicite de configuration.
 
-Pour un domaine personnalisé, ajoutez son nom d’hôte dans `ALLOWED_HOSTS` (sans `https://`; plusieurs noms peuvent être séparés par des virgules). Redéployez après toute modification des variables d’environnement.
+## Génération et données sensibles
 
-## Limites avant déploiement public
+`POST /api/generate` applique une limite par IP, valide strictement les données, refuse les numéros de carte complets détectés par Luhn et ne permet pas au navigateur de choisir le plan. Les comptes Free utilisent le moteur déterministe local; seuls les comptes avec un abonnement payant actif peuvent demander une génération Gemini, dans la limite de leur quota. En cas d’indisponibilité du fournisseur, un dossier déterministe est renvoyé. Ne saisissez jamais de numéro de carte complet, CVV ou mot de passe dans un dossier.
 
-En local, le serveur reste limité à `127.0.0.1`. Sur Render, il devient accessible via Internet, mais ce prototype n’a ni authentification ni stockage serveur des dossiers. Le limiteur en mémoire n’est ni partagé entre plusieurs instances ni persistant après redémarrage. Ne l’utilisez pas avec des données sensibles ou en production avant d’ajouter notamment authentification, autorisation par organisation, stockage chiffré, journal d’audit et limites de coûts par compte.
+Gemini utilise `GEMINI_API_KEY` (`GOOGLE_API_KEY` reste un alias historique), `GEMINI_MODEL` (défaut `gemini-4-hydrogen`), `GEMINI_THINKING_LEVEL` (`low`, `medium`, `high`, `xhigh`), `GEMINI_MAX_OUTPUT_TOKENS` (maximum 8192) et `GEMINI_TIMEOUT_MS`. La clé Gemini reste exclusivement côté serveur. Les réponses et exemples ne garantissent pas l’issue d’un litige; les preuves originales et exigences du prestataire doivent être vérifiées.
+
+## Déploiement Render
+
+Utilisez `npm start` et configurez une base PostgreSQL Render via `DATABASE_URL`. Render fournit `PORT` et `RENDER_EXTERNAL_HOSTNAME`; le serveur écoute alors sur `0.0.0.0`. Configurez `PUBLIC_APP_URL` avec l’URL HTTPS publique et renseignez uniquement les secrets et Price IDs nécessaires. `GEMINI_API_KEY` et `STRIPE_SECRET_KEY` restent facultatives au démarrage; les fonctionnalités correspondantes sont désactivées tant qu’elles ne sont pas configurées.
+
+L’endpoint `/api/health` renvoie uniquement `{ "status": "ok" }`.

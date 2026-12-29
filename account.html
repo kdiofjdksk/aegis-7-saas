@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b1e">
+  <meta name="description" content="Compte, abonnement et espaces de travail AEGIS-7.">
+  <title>Compte AEGIS-7</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #e9f1ed;
+      --muted: #91a29d;
+      --dim: #657570;
+      --canvas: #101b1e;
+      --panel: #172528;
+      --panel-2: #1c2c2f;
+      --line: #2a3c3e;
+      --lime: #c4f27b;
+      --red: #ee8b7b;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--canvas); color: var(--ink); font: 14px var(--sans); }
+    a { color: var(--lime); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+    :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+    header { height: 66px; padding: 0 max(22px, calc((100% - 1120px) / 2)); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
+    .mark { width: 28px; height: 28px; border: 1px solid var(--lime); color: var(--lime); display: grid; place-items: center; font: 15px var(--serif); transform: rotate(45deg); }
+    .mark span { transform: rotate(-45deg); }
+    .brand-name { font: 18px var(--serif); }
+    nav { display: flex; gap: 18px; font-size: 11px; }
+    nav a { color: var(--muted); text-decoration: none; }
+    main { width: min(940px, calc(100% - 32px)); margin: 54px auto; }
+    h1 { margin: 0; font: 32px/1.2 var(--serif); font-weight: 400; }
+    h2 { font: 21px var(--serif); font-weight: 400; margin: 0 0 10px; }
+    h3 { font: 16px var(--serif); font-weight: 400; margin: 0 0 9px; }
+    .eyebrow { color: var(--lime); text-transform: uppercase; letter-spacing: 1.8px; font-size: 10px; margin-bottom: 9px; }
+    .intro, .muted { color: var(--muted); line-height: 1.65; }
+    .card { border: 1px solid var(--line); border-radius: 5px; background: var(--panel); padding: 22px; margin-top: 20px; }
+    .form { display: grid; gap: 13px; max-width: 470px; }
+    label { color: var(--muted); font-size: 11px; display: grid; gap: 6px; }
+    input, select { width: 100%; padding: 11px; color: var(--ink); background: #102023; border: 1px solid var(--line); border-radius: 3px; }
+    input:focus, select:focus { border-color: var(--lime); outline: none; }
+    .primary, .secondary { border-radius: 3px; padding: 10px 14px; font-size: 11px; font-weight: 600; }
+    .primary { border: 0; background: var(--lime); color: #17221c; }
+    .primary:hover { background: #d2ff90; }
+    .secondary { border: 1px solid var(--line); background: transparent; color: var(--ink); }
+    .secondary:hover { border-color: #69817c; }
+    .actions { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; }
+    .error { color: #ffd0c7; padding: 10px 12px; background: #3a2524; border-left: 2px solid var(--red); line-height: 1.5; }
+    .success { color: var(--lime); line-height: 1.5; }
+    .link-row { margin-top: 16px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; }
+    .link-row a { color: var(--muted); }
+    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 20px; }
+    .plan { border: 1px solid var(--line); background: var(--panel); padding: 17px; border-radius: 4px; display: flex; flex-direction: column; gap: 10px; }
+    .plan.recommended { border-color: var(--lime); }
+    .plan-price { font: 18px var(--serif); }
+    .plan-detail { color: var(--muted); font-size: 10px; line-height: 1.55; min-height: 44px; }
+    .plan .primary, .plan .secondary { margin-top: auto; }
+    .section-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+    .small { font-size: 10px; }
+    .stack { display: grid; gap: 13px; }
+    .import-card { border-color: #566a42; }
+    [hidden] { display: none !important; }
+    @media (max-width: 600px) {
+      header { padding: 0 16px; }
+      nav { gap: 11px; }
+      main { margin: 32px auto; }
+      h1 { font-size: 27px; }
+      .card { padding: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">
+      <span class="mark"><span>A</span></span>
+      <span class="brand-name">AEGIS-7</span>
+    </a>
+    <nav aria-label="Navigation du compte">
+      <a href="/">Accueil</a>
+      <a href="/pricing">Offres</a>
+      <a href="/login">Connexion</a>
+    </nav>
+  </header>
+  <main>
+    <section id="authView" hidden>
+      <div class="eyebrow">Accès sécurisé</div>
+      <h1 id="pageTitle">Compte AEGIS-7</h1>
+      <p class="intro" id="pageIntro"></p>
+      <div id="formError" class="error" role="alert" hidden></div>
+      <div id="formSuccess" class="success" role="status" hidden></div>
+      <form class="card form" id="loginForm" hidden>
+        <label>Adresse e-mail<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+        <label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary" type="submit">Se connecter</button>
+      </form>
+      <form class="card form" id="signupForm" hidden>
+        <label>Adresse e-mail<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+        <label>Mot de passe (12 à 72 octets)<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+        <label>Nom de l’espace de travail<input name="workspaceName" type="text" maxlength="80" placeholder="Mon espace"></label>
+        <button class="primary" type="submit">Créer mon compte</button>
+      </form>
+      <form class="card form" id="forgotForm" hidden>
+        <label>Adresse e-mail<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+        <button class="primary" type="submit">Envoyer le lien</button>
+      </form>
+      <form class="card form" id="resetForm" hidden>
+        <label>Nouveau mot de passe<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+        <button class="primary" type="submit">Réinitialiser le mot de passe</button>
+      </form>
+      <div class="link-row" id="authLinks"></div>
+    </section>
+
+    <section id="accountView" hidden>
+      <div class="eyebrow">Espace sécurisé</div>
+      <div class="section-heading">
+        <div><h1>Mon compte</h1><p class="intro" id="accountEmail"></p></div>
+        <button class="secondary" id="logoutButton" type="button">Déconnexion</button>
+      </div>
+      <div id="accountError" class="error" role="alert" hidden></div>
+      <div id="accountMessage" class="success" role="status" hidden></div>
+      <div class="card stack">
+        <div><h2>Abonnement et quotas</h2><p class="muted" id="billingSummary">Chargement…</p></div>
+        <div class="actions">
+          <a class="secondary" id="portalButton" href="/pricing" hidden>Gérer mon abonnement</a>
+          <a class="secondary" href="/pricing">Voir les offres</a>
+        </div>
+      </div>
+      <div class="card stack" id="workspaceCard" hidden>
+        <div><h2>Espaces de travail</h2><p class="muted small">Chaque espace et ses dossiers sont isolés par workspace_id.</p></div>
+        <label>Choisir l’espace<select id="workspaceSelect"></select></label>
+        <form class="form" id="workspaceForm" hidden>
+          <label>Créer un espace client<input name="name" maxlength="80" required></label>
+          <button class="secondary" type="submit">Créer l’espace</button>
+        </form>
+        <form class="form" id="memberForm" hidden>
+          <label>Ajouter un membre déjà inscrit<input name="email" type="email" maxlength="254" required></label>
+          <button class="secondary" type="submit">Ajouter le membre</button>
+        </form>
+      </div>
+      <div class="card import-card stack" id="localImportCard" hidden>
+        <div><h2>Importer vos dossiers locaux</h2><p class="muted" id="localImportDescription"></p></div>
+        <button class="primary" id="importLocalButton" type="button">Importer en un clic</button>
+        <p class="small muted">Une copie cloud sera ajoutée à l’espace sélectionné; les dossiers d’origine restent dans ce navigateur.</p>
+      </div>
+    </section>
+
+    <section id="pricingView" hidden>
+      <div class="eyebrow">Plans AEGIS-7</div>
+      <h1>Des limites claires, sans promesse de résultat.</h1>
+      <p class="intro">Le paiement s’effectue sur Stripe. Les dossiers et exports inclus sont décomptés côté serveur.</p>
+      <div class="plans" id="plansList"></div>
+      <div id="pricingError" class="error" role="alert" hidden></div>
+    </section>
+  </main>
+  <script>
+    const path = location.pathname;
+    const formError = document.getElementById('formError');
+    const formSuccess = document.getElementById('formSuccess');
+    const accountError = document.getElementById('accountError');
+    const accountMessage = document.getElementById('accountMessage');
+    const authView = document.getElementById('authView');
+    const accountView = document.getElementById('accountView');
+    const pricingView = document.getElementById('pricingView');
+    const messages = {
+      '/login': ['Se connecter', 'Accédez à vos dossiers et à votre espace de travail.'],
+      '/signup': ['Créer un compte', 'Les sessions sont protégées par un cookie httpOnly. Les mots de passe sont hachés côté serveur.'],
+      '/forgot-password': ['Mot de passe oublié', 'Si un compte correspond à cette adresse, un lien de réinitialisation sera envoyé.'],
+      '/reset-password': ['Choisir un nouveau mot de passe', 'Le lien de réinitialisation est à usage unique et expire après 30 minutes.']
+    };
+    async function request(url, options = {}) {
+      const response = await fetch(url, { credentials: 'same-origin', ...options });
+      let payload = {};
+      try { payload = await response.json(); } catch {}
+      if (!response.ok) throw new Error(typeof payload.error === 'string' ? payload.error : 'La requête a échoué. Réessayez.');
+      return payload;
+    }
+    function showError(target, error) {
+      target.textContent = error instanceof Error ? error.message : 'Une erreur est survenue.';
+      target.hidden = false;
+    }
+    function formData(form) {
+      return Object.fromEntries(new FormData(form).entries());
+    }
+    async function loadPlans(container = document.getElementById('plansList'), currentPlan = '') {
+      const { plans } = await request('/api/plans');
+      container.replaceChildren();
+      for (const plan of plans) {
+        const card = document.createElement('article');
+        card.className = `plan${plan.recommended ? ' recommended' : ''}`;
+        const name = document.createElement('h2');
+        name.textContent = `${plan.name}${plan.recommended ? ' · Recommandé' : ''}`;
+        const price = document.createElement('div');
+        price.className = 'plan-price';
+        price.textContent = plan.priceLabel;
+        const detail = document.createElement('p');
+        detail.className = 'plan-detail';
+        detail.textContent = plan.id === 'free'
+          ? '3 brouillons au total · 0 export complet par mois · moteur déterministe'
+          : `${plan.includedPerMonth} dossiers complets par mois · ${plan.effectiveUnitPrice}${plan.id === 'agence' ? ' · jusqu’à 5 membres · espaces clients isolés · PDF personnalisé au nom de l’espace' : ''}`;
+        card.append(name, price, detail);
+        if (plan.id === 'free') {
+          const label = document.createElement('span');
+          label.className = 'muted small';
+          label.textContent = currentPlan === 'free' ? 'Plan actuel' : 'Disponible sans paiement';
+          card.append(label);
+        } else {
+          const button = document.createElement('button');
+          button.className = currentPlan === plan.id ? 'secondary' : 'primary';
+          button.type = 'button';
+          button.textContent = currentPlan === plan.id ? 'Plan actuel' : 'Choisir ce plan';
+          button.disabled = currentPlan === plan.id;
+          button.addEventListener('click', async () => {
+            const error = document.getElementById('pricingError');
+            error.hidden = true;
+            try {
+              const { url } = await request('/api/billing/checkout', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ planId: plan.id })
+              });
+              location.assign(url);
+            } catch (reason) {             showError(error, reason); }
+          });
+          card.append(button);
+        }
+        container.append(card);
+      }
+    }
+    function parseLocalCases() {
+      const candidates = [
+        localStorage.getItem('aegis7-disputes-v1'),
+        localStorage.getItem('aegis-7-local-cases-v1')
+      ].filter(Boolean);
+      for (const raw of candidates) {
+        try {
+          const value = JSON.parse(raw);
+          if (Array.isArray(value)) return value;
+          if (value?.format === 'aegis-7-local-cases-v1' && Array.isArray(value.cases)) return value.cases;
+        } catch {}
+      }
+      return [];
+    }
+    async function loadAccount() {
+      const { user, billing, workspaces } = await request('/api/auth/me');
+      accountView.hidden = false;
+      document.getElementById('accountEmail').textContent = user.email;
+      const usage = billing.usage;
+      document.getElementById('billingSummary').textContent = billing.plan.id === 'free'
+        ? `Plan Free · ${usage.draftsLifetime}/${usage.draftsLifetimeLimit} brouillons utilisés · ${usage.completeExportsMonthlyLimit} export complet par mois.`
+        : `Plan ${billing.plan.name} · ${usage.completeDossiersThisMonth}/${usage.completeDossiersMonthlyLimit} dossiers complets ce mois-ci · ${usage.completeExportsThisMonth}/${usage.completeExportsMonthlyLimit} exports complets.`;
+      const portal = document.getElementById('portalButton');
+      portal.hidden = billing.plan.id === 'free';
+      portal.onclick = async event => {
+        event.preventDefault();
+        try {
+          const { url } = await request('/api/billing/portal', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: '{}'
+          });
+          location.assign(url);
+        } catch (error) { showError(accountError, error); }
+      };
+
+      const workspaceCard = document.getElementById('workspaceCard');
+      workspaceCard.hidden = workspaces.length < 2 && billing.plan.id !== 'agence';
+      const select = document.getElementById('workspaceSelect');
+      select.replaceChildren();
+      for (const workspace of workspaces) {
+        const option = document.createElement('option');
+        option.value = workspace.id;
+        option.textContent = `${workspace.name}${workspace.selected ? ' · actuel' : ''}`;
+        option.selected = workspace.selected;
+        select.append(option);
+      }
+      select.addEventListener('change', async () => {
+        try {
+          await request(`/api/workspaces/${encodeURIComponent(select.value)}/select`, { method: 'POST' });
+          location.reload();
+        } catch (error) { showError(accountError, error); }
+      });
+      document.getElementById('workspaceForm').hidden = billing.plan.id !== 'agence';
+      document.getElementById('memberForm').hidden = billing.plan.id !== 'agence';
+
+      const localCases = parseLocalCases();
+      const importCard = document.getElementById('localImportCard');
+      importCard.hidden = localCases.length === 0;
+      document.getElementById('localImportDescription').textContent = `${localCases.length} dossier${localCases.length === 1 ? '' : 's'} détecté${localCases.length === 1 ? '' : 's'} sur cet appareil.`;
+      document.getElementById('importLocalButton').onclick = async () => {
+        try {
+          const result = await request('/api/disputes/import', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ cases: localCases })
+          });
+          accountMessage.textContent = `${result.imported} dossier${result.imported === 1 ? '' : 's'} importé${result.imported === 1 ? '' : 's'}; ${result.duplicates} doublon${result.duplicates === 1 ? '' : 's'} ignoré${result.duplicates === 1 ? '' : 's'}.`;
+          accountMessage.hidden = false;
+        } catch (error) { showError(accountError, error); }
+      };
+
+      const checkout = new URLSearchParams(location.search);
+      if (checkout.get('checkout') === 'success' && checkout.has('session_id')) {
+        try {
+          await request(`/api/billing/verify-checkout?session_id=${encodeURIComponent(checkout.get('session_id'))}`);
+          location.replace('/account');
+        } catch (error) { showError(accountError, error); }
+      }
+    }
+
+    if (path === '/pricing') {
+      pricingView.hidden = false;
+      loadPlans().catch(error => showError(document.getElementById('pricingError'), error));
+      request('/api/auth/me').then(({ billing }) => loadPlans(undefined, billing.plan.id)).catch(() => {});
+    } else if (path === '/account') {
+      loadAccount().catch(() => location.replace('/login?next=%2Faccount'));
+    } else {
+      authView.hidden = false;
+      const [title, intro] = messages[path] || messages['/login'];
+      document.getElementById('pageTitle').textContent = title;
+      document.getElementById('pageIntro').textContent = intro;
+      const formByPath = {
+        '/login': 'loginForm',
+        '/signup': 'signupForm',
+        '/forgot-password': 'forgotForm',
+        '/reset-password': 'resetForm'
+      };
+      document.getElementById(formByPath[path] || 'loginForm').hidden = false;
+      const links = document.getElementById('authLinks');
+      const linkSets = {
+        '/login': [['/signup', 'Créer un compte'], ['/forgot-password', 'Mot de passe oublié']],
+        '/signup': [['/login', 'Déjà un compte ? Se connecter']],
+        '/forgot-password': [['/login', 'Retour à la connexion']],
+        '/reset-password': [['/login', 'Retour à la connexion']]
+      };
+      for (const [href, label] of linkSets[path] || []) {
+        const link = document.createElement('a');
+        link.href = href;
+        link.textContent = label;
+        links.append(link);
+      }
+      if (path === '/reset-password' && !new URLSearchParams(location.search).get('token')) {
+        showError(formError, new Error('Le lien de réinitialisation est invalide ou expiré.'));
+        document.getElementById('resetForm').hidden = true;
+      }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      formError.hidden = true;
+      try {
+        await request('/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(formData(event.currentTarget)) });
+        location.assign('/account');
+      } catch (error) { showError(formError, error); }
+    });
+    document.getElementById('signupForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      formError.hidden = true;
+      try {
+        await request('/api/auth/signup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(formData(event.currentTarget)) });
+        location.assign('/account');
+      } catch (error) { showError(formError, error); }
+    });
+    document.getElementById('forgotForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      formError.hidden = true;
+      try {
+        const result = await request('/api/auth/forgot-password', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(formData(event.currentTarget)) });
+        formSuccess.textContent = result.message;
+        formSuccess.hidden = false;
+      } catch (error) { showError(formError, error); }
+    });
+    document.getElementById('resetForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      formError.hidden = true;
+      try {
+        await request('/api/auth/reset-password', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ ...formData(event.currentTarget), token: new URLSearchParams(location.search).get('token') })
+        });
+        formSuccess.textContent = 'Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe.';
+        formSuccess.hidden = false;
+        event.currentTarget.hidden = true;
+      } catch (error) { showError(formError, error); }
+    });
+    document.getElementById('logoutButton').addEventListener('click', async () => {
+      try {
+        await request('/api/auth/logout', { method: 'POST' });
+        location.assign('/login');
+      } catch (error) { showError(accountError, error); }
+    });
+    document.getElementById('workspaceForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      try {
+        const result = await request('/api/workspaces', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(formData(event.currentTarget))
+        });
+        await request(`/api/workspaces/${encodeURIComponent(result.workspace.id)}/select`, { method: 'POST' });
+        location.reload();
+      } catch (error) { showError(accountError, error); }
+    });
+    document.getElementById('memberForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const workspaceId = document.getElementById('workspaceSelect').value;
+      try {
+        await request(`/api/workspaces/${encodeURIComponent(workspaceId)}/members`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(formData(event.currentTarget))
+        });
+        accountMessage.textContent = 'Membre ajouté à cet espace.';
+        accountMessage.hidden = false;
+      } catch (error) { showError(accountError, error); }
+    });
+  </script>
+</body>
+</html>
