@@ -20,7 +20,7 @@ async function getFreePort() {
   return port;
 }
 
-async function startServer(t, { stripe = false } = {}) {
+async function startServer(t, { stripe = false, environment = {} } = {}) {
   const port = await getFreePort();
   const env = {
     ...process.env,
@@ -33,7 +33,8 @@ async function startServer(t, { stripe = false } = {}) {
     GEMINI_API_KEY: '',
     GOOGLE_API_KEY: '',
     STRIPE_SECRET_KEY: stripe ? 'sk_test_aegis' : '',
-    STRIPE_WEBHOOK_SECRET: stripe ? 'whsec_aegis_test_secret' : ''
+    STRIPE_WEBHOOK_SECRET: stripe ? 'whsec_aegis_test_secret' : '',
+    ...environment
   };
   delete env.RENDER_EXTERNAL_HOSTNAME;
   const child = spawn(process.execPath, [join(root, 'server.mjs')], {
@@ -74,6 +75,39 @@ test('real HTTP smoke: starts without Gemini or Stripe keys and serves the stati
   assert.equal(payload.case.carrier, 'Colissimo');
   assert.equal(payload.dossier.engineUsed, 'deterministic');
   assert.equal(payload.dossier.evidenceScore, 90);
+});
+
+test('public legal pages render configured details safely and landing links to pricing and legal pages', async t => {
+  const { baseUrl } = await startServer(t, {
+    environment: {
+      COMPANY_NAME: '<AEGIS & Co>',
+      COMPANY_SIRET: '123 456 789 00012',
+      COMPANY_ADDRESS: '1 rue <du Test>',
+      SUPPORT_EMAIL: 'support@example.test'
+    }
+  });
+  const landing = await fetch(baseUrl);
+  const landingHtml = await landing.text();
+  assert.equal(landing.status, 200);
+  for (const link of ['/pricing', '/mentions-legales', '/cgv', '/confidentialite']) {
+    assert.ok(landingHtml.includes(`href="${link}"`), `Landing footer should link to ${link}`);
+  }
+
+  for (const [path, title] of [
+    ['/mentions-legales', 'Mentions légales'],
+    ['/cgv', 'Conditions générales de vente'],
+    ['/confidentialite', 'Politique de confidentialité']
+  ]) {
+    const response = await fetch(`${baseUrl}${path}`);
+    const html = await response.text();
+    assert.equal(response.status, 200, `${path} should be public`);
+    assert.ok(html.includes(`<h1>${title}</h1>`));
+    assert.ok(html.includes('&lt;AEGIS &amp; Co&gt;'));
+    assert.ok(html.includes('123 456 789 00012'));
+    assert.ok(html.includes('1 rue &lt;du Test&gt;'));
+    assert.ok(html.includes('support@example.test'));
+    assert.ok(!html.includes('<AEGIS & Co>'));
+  }
 });
 
 test('real HTTP smoke: POST /api/generate falls back with HTTP 200 for the unauthenticated free plan', async t => {

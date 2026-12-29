@@ -231,6 +231,7 @@
     .marketing-links a, .marketing-signin { color: var(--muted); font-size: 11px; text-decoration: none; }
     .marketing-links a:hover, .marketing-signin:hover { color: var(--lime); }
     .marketing-nav-actions { display: flex; align-items: center; gap: 13px; flex: 0 0 auto; }
+    .mobile-pricing-link { display: none; }
     .marketing-join { color: var(--lime); font-size: 10px; text-decoration: none; white-space: nowrap; }
     .marketing-content { max-width: 1180px; margin: auto; padding: 74px 28px 60px; }
     .marketing-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr); gap: 68px; align-items: center; }
@@ -265,6 +266,7 @@
     .honesty-panel p { max-width: 680px; margin: 8px 0 0; color: var(--muted); font-size: 10px; line-height: 1.7; }
     .marketing-footer { max-width: 1180px; margin: auto; padding: 22px 28px 30px; border-top: 1px solid #ffffff12; color: var(--dim); font-size: 9px; line-height: 1.7; }
     .marketing-footer a { color: var(--muted); }
+    .marketing-footer-links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; }
     .app .top-actions { gap: 12px; }
     .app-home-link { border: 0; padding: 6px 0; background: transparent; color: var(--muted); font-size: 10px; }
     .app-home-link:hover { color: var(--lime); }
@@ -331,6 +333,7 @@
       .marketing-nav { min-height: 64px; padding: 0 16px; gap: 10px; }
       .marketing-links { display: none; }
       .marketing-nav-actions { gap: 9px; }
+      .mobile-pricing-link { display: inline; color: var(--lime) !important; font-size: 9px !important; }
       .marketing-nav-actions > .button-primary { display: none; }
       .marketing-nav-actions .marketing-signin, .marketing-join { font-size: 9px; }
       .marketing-content { padding: 42px 16px 38px; }
@@ -408,6 +411,7 @@
         <a href="/pricing">Offres</a>
       </nav>
       <div class="marketing-nav-actions">
+        <a class="marketing-signin mobile-pricing-link" href="/pricing">Offres</a>
         <a class="marketing-signin" href="/login">Connexion</a>
         <a class="marketing-join" href="/signup">Créer un compte</a>
         <button class="button-primary" id="openDemoTop" type="button">Ouvrir la démo</button>
@@ -422,6 +426,7 @@
           <div class="marketing-actions">
             <button class="button-primary" id="launchDemo" type="button">Tester la démo fictive <span aria-hidden="true">→</span></button>
             <a class="button-secondary" href="#method">Voir comment ça marche</a>
+            <a class="button-secondary" href="/pricing">Voir les offres</a>
           </div>
           <p class="marketing-trust">Pensé pour les équipes e-commerce et les agences qui accompagnent des marchands.<br>La démo n’exige ni compte ni carte bancaire.</p>
         </div>
@@ -460,7 +465,10 @@
         </div>
       </section>
     </main>
-    <footer class="marketing-footer">AEGIS-7 · Aperçu produit · La démonstration ne déclenche aucun paiement. Les données fictives restent dans ce navigateur et peuvent être supprimées depuis l’espace de travail.</footer>
+    <footer class="marketing-footer">
+      AEGIS-7 · Aperçu produit · La démonstration ne déclenche aucun paiement. Les données fictives restent dans ce navigateur et peuvent être supprimées depuis l’espace de travail.
+      <nav class="marketing-footer-links" aria-label="Informations et tarifs"><a href="/pricing">Offres et tarifs</a><a href="/mentions-legales">Mentions légales</a><a href="/cgv">Conditions générales de vente</a><a href="/confidentialite">Confidentialité</a></nav>
+    </footer>
   </section>
   <div class="app" hidden>
     <aside class="sidebar">
@@ -1267,7 +1275,7 @@
         : [];
       generatedLetter = letterParts.filter(Boolean).join('\n\n');
       const engineLabel = ['deterministic', 'deterministic_fallback'].includes(dossier.engineUsed)
-        ? 'Analyse déterministe de secours'
+        ? 'Analyse déterministe'
         : 'Analyse Gemini';
       document.getElementById('generatedTitle').textContent = isPreview ? 'Aperçu du dossier' : 'Dossier de représentation';
       document.getElementById('generatedSubtitle').textContent = `${engineLabel} · Commande #${item.orderId} · ${item.network} · ${item.reasonCode}`;
@@ -1408,7 +1416,7 @@
           const profile = response.ok ? await response.json() : null;
           const workspaceName = profile?.workspaces?.find(workspace => workspace.selected)?.name;
           if (profile?.billing?.plan.id !== 'agence' || typeof workspaceName !== 'string' || !workspaceName.trim()) {
-            throw new Error('Impossible de vérifier le nom de l’espace Agence pour ce PDF.');
+            throw new Error('Impossible de vérifier le nom de l’espace Scale pour ce PDF.');
           }
           const printBrand = document.getElementById('printBrand');
           printBrand.textContent = workspaceName;

@@ -43,9 +43,9 @@ En développement, configurez `DATABASE_URL` pour PostgreSQL si souhaité; sinon
 Les plans et quotas sont définis côté serveur dans `server/plans.config.mjs` :
 
 - Free : 3 brouillons au total, 0 export complet par mois, moteur déterministe.
-- Starter : 5 dossiers complets par mois, 20,00 €/mois.
-- Pro : 25 dossiers complets par mois, 59,99 €/mois.
-- Agence : 150 dossiers complets par mois, 219,00 €/mois, jusqu’à 5 membres, espaces clients isolés et PDF personnalisé au nom de l’espace.
+- Starter : 5 dossiers complets par mois, 21,99 €/mois.
+- Pro : 25 dossiers complets par mois, 49,99 €/mois.
+- Scale : 150 dossiers complets par mois, 127,00 €/mois, jusqu’à 5 membres, espaces clients isolés et PDF personnalisé au nom de l’espace.
 
 Pour activer les paiements, configurez `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, les Price IDs (`STRIPE_PRICE_STARTER_MONTHLY`, `STRIPE_PRICE_PRO_MONTHLY`, `STRIPE_PRICE_AGENCY_MONTHLY`; les noms historiques sont aussi pris en charge) et `PUBLIC_APP_URL`. Configurez dans Stripe le webhook `POST /api/webhooks/stripe` avec les événements Checkout, abonnement et facture pris en charge. La signature est vérifiée sur le corps brut et les événements sont idempotents. Sans clé Stripe, le serveur démarre normalement et les opérations de paiement répondent avec une erreur explicite de configuration.
 

@@ -645,6 +645,31 @@ function sendHtml(response, html) {
   response.end(html);
 }
 
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, character => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[character]);
+}
+
+const legalPages = {
+  '/mentions-legales': {
+    title: 'Mentions légales',
+    body: '<h2>Édition du site</h2><p>Les informations d’identification de l’éditeur sont indiquées ci-dessus. Le directeur de publication et les coordonnées de l’hébergeur restent à renseigner par l’éditeur avant publication.</p>'
+  },
+  '/cgv': {
+    title: 'Conditions générales de vente',
+    body: '<h2>Service et commande</h2><p>AEGIS-7 fournit des outils d’aide à la structuration de dossiers de litige et à la préparation de brouillons. Les offres et tarifs en vigueur sont présentés sur la <a href="/pricing">page des offres</a>. Le service ne garantit ni l’acceptation d’un dossier ni l’issue d’un litige.</p><h2>Informations à compléter</h2><p>Les modalités détaillées de souscription, de renouvellement, de résiliation, de rétractation et de règlement des litiges doivent être complétées et validées par l’éditeur avant commercialisation.</p>'
+  },
+  '/confidentialite': {
+    title: 'Politique de confidentialité',
+    body: '<h2>Données traitées</h2><p>Le service peut traiter les informations de compte, d’espace de travail, les dossiers saisis, les données de facturation et les journaux techniques nécessaires à son fonctionnement. N’y saisissez jamais de numéro de carte complet, de CVV ni de mot de passe.</p><h2>Demandes et informations complémentaires</h2><p>Pour toute demande concernant vos données, contactez l’adresse d’assistance indiquée ci-dessus. Les durées de conservation, bases légales, destinataires et modalités d’exercice des droits doivent être précisées par l’éditeur selon ses traitements réels avant publication.</p>'
+  }
+};
+
 const server = createServer(async (request, response) => {
   const host = request.headers.host?.toLowerCase();
   if (!host || !allowedHosts.has(host)) {
@@ -665,6 +690,24 @@ const server = createServer(async (request, response) => {
       sendHtml(response, await readFile(join(root, 'index.html')));
     } catch {
       sendJson(response, 500, { error: 'Impossible de charger l’application.' });
+    }
+    return;
+  }
+  if (request.method === 'GET' && Object.hasOwn(legalPages, url.pathname)) {
+    try {
+      const template = await readFile(join(root, 'legal.html'), 'utf8');
+      const page = legalPages[url.pathname];
+      const values = {
+        PAGE_TITLE: escapeHtml(page.title),
+        LEGAL_BODY: page.body,
+        COMPANY_NAME: escapeHtml(process.env.COMPANY_NAME?.trim() || 'À renseigner'),
+        COMPANY_SIRET: escapeHtml(process.env.COMPANY_SIRET?.trim() || 'À renseigner'),
+        COMPANY_ADDRESS: escapeHtml(process.env.COMPANY_ADDRESS?.trim() || 'À renseigner'),
+        SUPPORT_EMAIL: escapeHtml(process.env.SUPPORT_EMAIL?.trim() || 'À renseigner')
+      };
+      sendHtml(response, template.replace(/\{\{([A-Z_]+)\}\}/g, (_, key) => values[key] ?? ''));
+    } catch {
+      sendJson(response, 500, { error: 'Impossible de charger la page légale.' });
     }
     return;
   }
