@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101b1e">
+  <meta name="theme-color" content="#0E1715">
   <meta name="description" content="Compte, abonnement et espaces de travail AEGIS-7.">
   <title>Compte AEGIS-7</title>
   <style>
@@ -73,21 +73,186 @@
       h1 { font-size: 27px; }
       .card { padding: 17px; }
     }
+    :root { color-scheme: light; --ink: #0E1715; --muted: #64746E; --dim: #6E807A; --canvas: #F7F8F5; --panel: #FFFFFF; --line: #E6EAE7; --lime: #B6EF52; --serif: "Instrument Serif", "Newsreader", Georgia, serif; --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; background: #F7F8F5; color: #0E1715; font: 14px/1.6 var(--sans); }
+    a { color: #1A4A38; }
+    button, input, select { font: inherit; }
+    :focus-visible { outline: 2px solid #1A4A38; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .account-layout { min-height: 100vh; }
+    .account-sidebar { position: fixed; z-index: 4; inset: 0 auto 0 0; display: flex; flex-direction: column; width: 256px; padding: 24px 16px 18px; background: #0E1715; border-right: 1px solid rgba(255,255,255,.06); }
+    .account-sidebar .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px 26px; color: #F4F7F5; text-decoration: none; }
+    .account-sidebar .mark, .auth-brand .mark { width: 29px; height: 29px; border: 1px solid #B6EF52; color: #B6EF52; display: grid; place-items: center; font: 16px var(--serif); transform: rotate(45deg); }
+    .mark span { transform: rotate(-45deg); }
+    .account-sidebar .brand-name { color: #F4F7F5; font: 20px var(--serif); }
+    .account-space { display: flex; align-items: center; gap: 10px; padding: 12px; margin-bottom: 27px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; color: #F4F7F5; }
+    .workspace-logo { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; background: #B6EF52; color: #0E1715; font-size: 10px; font-weight: 700; }
+    .account-space strong, .account-space small { display: block; }
+    .account-space strong { font-size: 11px; }
+    .account-space small { color: #9BAAA4; font-size: 9px; }
+    .account-chevron { margin-left: auto; color: #9BAAA4; }
+    .account-nav-label { margin: 0 10px 8px; color: #6E807A; font-size: 11px; letter-spacing: 1.4px; }
+    .account-nav { display: grid; gap: 4px; margin-bottom: 24px; }
+    .account-nav a, .account-nav summary { padding: 10px; border-radius: 8px; color: #A8B5AF; font-size: 11px; text-decoration: none; cursor: pointer; }
+    .account-nav a:hover, .account-nav summary:hover { background: #182623; color: #FFFFFF; }
+    .account-nav details > a { display: block; margin-left: 18px; padding: 7px 10px; font-size: 10px; }
+    .account-sidebar .trust-card { display: grid; gap: 8px; margin-top: auto; padding: 14px; border: 1px solid rgba(255,255,255,.10); border-radius: 14px; color: #F4F7F5; }
+    .trust-card > span { color: #B6EF52; font-size: 18px; }
+    .trust-card strong { font: 16px var(--serif); }
+    .trust-card small { color: #98A9A1; font-size: 9px; }
+    .account-workspace { min-height: 100vh; margin-left: 256px; }
+    .account-workspace > header { position: sticky; z-index: 3; top: 0; height: 62px; padding: 0 34px; background: rgba(255,255,255,.94); border-bottom: 1px solid #E6EAE7; }
+    .account-crumb { color: #64746E; font-size: 11px; }
+    .account-crumb span { margin: 0 8px; color: #A8B5AF; }
+    .account-crumb strong { color: #0E1715; font-weight: 600; }
+    .account-workspace > header nav { display: flex; gap: 18px; }
+    .account-workspace > header nav a { color: #53645D; text-decoration: none; }
+    .account-workspace > main { width: min(1240px, calc(100% - 64px)); margin: 0 auto; padding: 34px 0 55px; }
+    h1 { margin: 0; color: #0E1715; font: 36px/1.15 var(--serif); font-weight: 400; }
+    h2 { margin: 0 0 10px; color: #0E1715; font: 22px/1.25 var(--serif); font-weight: 400; }
+    h3 { color: #0E1715; }
+    .eyebrow, .card-kicker { color: #1A4A38; font-size: 10px; letter-spacing: 1.5px; font-weight: 600; }
+    .eyebrow { margin-bottom: 10px; text-transform: uppercase; }
+    .card-kicker { display: block; margin-bottom: 10px; }
+    .intro, .muted { color: #64746E; line-height: 1.65; }
+    .section-heading { align-items: center; margin-bottom: 20px; }
+    .account-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    .card { min-width: 0; padding: 22px; margin: 0; border: 1px solid #E6EAE7; border-radius: 16px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(14,23,21,.04), 0 6px 20px rgba(14,23,21,.02); }
+    .subscription-card, .data-card, .workspace-card { grid-column: 1 / -1; }
+    .subscription-card .section-heading { margin-bottom: 8px; }
+    .subscription-card .section-heading h2 { margin: 0; }
+    .status-badge, .free-plan-status { display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 999px; font-size: 10px; }
+    .status-badge.free { color: #4B5563; background: #F3F4F6; }
+    .status-badge.active { color: #15623A; background: #E8F7EE; }
+    .status-badge.test { color: #1E5631; background: #EEF4F0; }
+    .quota-block { max-width: 500px; margin: 18px 0; }
+    .quota-block > div:first-child { display: flex; justify-content: space-between; gap: 10px; color: #64746E; font-size: 11px; }
+    .quota-block strong { color: #0E1715; font-variant-numeric: tabular-nums; }
+    .quota-track { height: 7px; margin-top: 9px; overflow: hidden; border-radius: 99px; background: #E9EEEA; }
+    .quota-track span { display: block; height: 100%; width: 0; border-radius: inherit; background: #1A4A38; transition: width .2s ease; }
+    .primary, .secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 9px 14px; border-radius: 9px; font-size: 11px; font-weight: 600; text-decoration: none; transition: background .15s, border-color .15s, color .15s; }
+    .primary { border: 0; background: #0E1715; color: #FFFFFF; }
+    .primary:hover { background: #1A4A38; }
+    .secondary { border: 1px solid #D7DEDA; background: #FFFFFF; color: #25352F; }
+    .secondary:hover { border-color: #9BAAA4; background: #F7F8F5; }
+    button { cursor: pointer; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+    .profile-email { color: #0E1715; font-size: 14px; overflow-wrap: anywhere; }
+    .profile-card .secondary { margin-top: 10px; }
+    .data-card .actions { margin-top: 15px; }
+    .local-import-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; margin-top: 14px; border-top: 1px solid #EEF1EE; color: #64746E; font-size: 11px; }
+    .text-link { padding: 4px; border: 0; background: transparent; color: #1A4A38; font-size: 10px; text-decoration: underline; cursor: pointer; }
+    .form { display: grid; gap: 13px; max-width: 470px; }
+    label { color: #53645D; font-size: 11px; display: grid; gap: 6px; }
+    input, select { width: 100%; padding: 11px 12px; color: #0E1715; background: #FFFFFF; border: 1px solid #D7DEDA; border-radius: 8px; }
+    input:focus, select:focus { border-color: #1A4A38; outline: none; }
+    .error { color: #8F2B26; padding: 11px 13px; margin: 0 0 15px; border: 1px solid #F3D0CC; border-radius: 9px; background: #FFF4F2; line-height: 1.5; }
+    .success { color: #15623A; padding: 10px 0; line-height: 1.5; }
+    .link-row { margin-top: 15px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; }
+    .link-row a { color: #1A4A38; }
+    .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
+    .plan { position: relative; min-width: 0; min-height: 250px; padding: 22px; border: 1px solid #E6EAE7; border-radius: 16px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(14,23,21,.04), 0 6px 20px rgba(14,23,21,.02); display: flex; flex-direction: column; gap: 12px; }
+    .plan.recommended { border: 2px solid #0E1715; box-shadow: inset 0 4px #B6EF52, 0 8px 22px rgba(14,23,21,.06); }
+    .plan-recommend-badge { align-self: flex-start; padding: 5px 9px; border-radius: 999px; background: #B6EF52; color: #0E1715; font-size: 9px; font-weight: 700; }
+    .plan h2 { margin-top: 8px; }
+    .plan-price { color: #0E1715; font: 26px var(--serif); font-variant-numeric: tabular-nums; }
+    .plan-detail { color: #64746E; font-size: 11px; line-height: 1.6; min-height: 42px; }
+    .plan .primary, .plan .secondary { width: 100%; margin-top: auto; }
+    .free-plan-banner { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 15px 18px; margin-top: 14px; border: 1px solid #E6EAE7; border-radius: 12px; background: #EEF3EF; color: #53645D; font-size: 11px; }
+    .free-plan-banner strong, .free-plan-banner span { display: block; }
+    .free-plan-banner strong { color: #0E1715; }
+    .free-plan-banner span { margin-top: 2px; color: #64746E; }
+    .free-plan-status { flex: 0 0 auto; background: #FFFFFF; color: #4B5563; }
+    #testPlanControls { margin-top: 20px; }
+    .workspace-card .form { max-width: none; }
+    .import-card { border-color: #E6EAE7; }
+    .auth-promo { display: none; }
+    .auth-page { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); min-height: 100vh; background: #F7F8F5; }
+    .auth-page .auth-promo { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-height: 100vh; padding: 42px clamp(28px, 7vw, 90px); background: #0E1715; color: #F4F7F5; }
+    .auth-brand { display: inline-flex; align-items: center; gap: 13px; color: #F4F7F5; font: 22px var(--serif); text-decoration: none; }
+    .auth-promo .eyebrow { color: #B6EF52; }
+    .auth-promo h2 { max-width: 460px; margin: 12px 0; color: #F4F7F5; font: 44px/1.08 var(--serif); }
+    .auth-promo p { max-width: 420px; color: #A8B5AF; font-size: 13px; }
+    .auth-preview { max-width: 390px; padding: 18px; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; }
+    .auth-preview span, .auth-preview strong { display: block; }
+    .auth-preview span { color: #B6EF52; font-size: 9px; letter-spacing: 1.2px; }
+    .auth-preview strong { margin-top: 9px; color: #F4F7F5; font: 18px var(--serif); }
+    .auth-preview p { margin-bottom: 0; font-size: 10px; }
+    .auth-page .account-layout { min-height: 100vh; }
+    .auth-page .account-sidebar, .auth-page .account-workspace > header { display: none; }
+    .auth-page .account-workspace { display: flex; min-height: 100vh; margin: 0; align-items: center; justify-content: center; }
+    .auth-page .account-workspace > main { width: min(470px, calc(100% - 48px)); margin: 0; padding: 45px 0; }
+    .auth-page #authView { display: block; }
+    .auth-page #authView > h1 { margin-bottom: 9px; }
+    .auth-page .form { max-width: none; margin-top: 22px; }
+    .auth-page .form .primary { width: 100%; min-height: 44px; margin-top: 4px; }
+    .auth-page .link-row { margin-top: 18px; }
+    .auth-page .link-row a { color: #53645D; }
+    .auth-page .account-layout { background: #F7F8F5; }
+    @media (max-width: 950px) {
+      .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .auth-page { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+      .auth-page .auth-promo { padding: 30px; }
+      .auth-promo h2 { font-size: 36px; }
+    }
+    @media (max-width: 720px) {
+      .account-sidebar { position: sticky; top: 0; width: 100%; height: auto; min-height: 0; padding: 10px 12px; }
+      .account-sidebar .brand { padding: 0 5px 9px; }
+      .account-space, .account-nav-label, .account-sidebar .trust-card { display: none; }
+      .account-nav { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; }
+      .account-nav a, .account-nav summary { flex: 1 1 auto; padding: 7px; text-align: center; white-space: nowrap; font-size: 9px; }
+      .account-nav details { flex: 1 1 100%; }
+      .account-nav details > a { display: inline-block; }
+      .account-workspace { margin-left: 0; }
+      .account-workspace > header { position: static; height: 48px; padding: 0 15px; }
+      .account-workspace > main { width: calc(100% - 30px); padding: 26px 0 38px; }
+      .account-grid { grid-template-columns: 1fr; gap: 12px; }
+      .subscription-card, .data-card, .workspace-card { grid-column: auto; }
+      .plans { grid-template-columns: 1fr; gap: 12px; }
+      .plan { min-height: 0; }
+      .auth-page { display: block; }
+      .auth-page .auth-promo { position: relative; min-height: 0; padding: 22px 22px 25px; gap: 24px; }
+      .auth-promo h2 { max-width: 510px; font-size: 31px; }
+      .auth-preview { display: none; }
+      .auth-page .account-workspace { min-height: auto; }
+      .auth-page .account-workspace > main { width: min(470px, calc(100% - 34px)); padding: 30px 0 42px; }
+      .auth-page #authView > h1 { font-size: 30px; }
+    }
+    @media (max-width: 420px) {
+      .account-workspace > header nav { gap: 10px; font-size: 10px; }
+      .account-crumb { font-size: 9px; }
+      .card { padding: 17px; }
+      .local-import-row { align-items: flex-start; flex-direction: column; }
+      .free-plan-banner { align-items: flex-start; flex-direction: column; }
+      .auth-page .auth-promo { padding: 19px 17px 22px; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <a class="brand" href="/">
-      <span class="mark"><span>A</span></span>
-      <span class="brand-name">AEGIS-7</span>
-    </a>
-    <nav aria-label="Navigation du compte">
-      <a href="/">Accueil</a>
-      <a href="/pricing">Offres</a>
-      <a href="/login">Connexion</a>
-    </nav>
-  </header>
-  <main>
+  <aside class="auth-promo" aria-label="AEGIS-7">
+    <a class="auth-brand" href="/"><span class="mark"><span>A</span></span><span>AEGIS-7</span></a>
+    <div><div class="eyebrow">OPÉRATIONS LITIGES</div><h2>Des dossiers clairs. Des décisions mieux préparées.</h2><p>Organisez les faits, repérez les pièces manquantes et vérifiez chaque brouillon avant toute soumission.</p></div>
+    <div class="auth-preview"><span>PRÉPARATION RESPONSABLE</span><strong>Pas de promesse de gain.</strong><p>Vos preuves restent au centre de chaque décision.</p></div>
+  </aside>
+  <div class="account-layout">
+    <aside class="account-sidebar">
+      <a class="brand" href="/"><span class="mark"><span>A</span></span><span class="brand-name">AEGIS-7</span></a>
+      <div class="account-space"><span class="workspace-logo">A7</span><span><strong>Espace sécurisé</strong><small>Compte & facturation</small></span><span class="account-chevron">⌄</span></div>
+      <div class="account-nav-label">OPÉRATIONS</div>
+      <nav class="account-nav" aria-label="Opérations"><a href="/app">Vue d’ensemble</a><a href="/app">Litiges</a><a href="/app">Analyses</a></nav>
+      <div class="account-nav-label">COMPTE</div>
+      <nav class="account-nav" aria-label="Compte"><a href="/pricing">Abonnement & tarifs</a><a href="/account">Mon compte & facturation</a>
+        <details><summary>Pages légales</summary><a href="/mentions-legales">Mentions légales</a><a href="/cgv">Conditions générales</a><a href="/confidentialite">Confidentialité</a></details>
+      </nav>
+      <section class="trust-card"><span aria-hidden="true">⛨</span><strong>La confiance, par défaut.</strong><small>Données isolées · Sans accès API bancaire.</small></section>
+    </aside>
+    <div class="account-workspace">
+      <header>
+        <div class="account-crumb">AEGIS-7 <span>/</span> <strong id="accountBreadcrumb">Compte</strong></div>
+        <nav aria-label="Navigation rapide"><a href="/app">Espace</a><a href="/pricing">Offres</a><a href="/">Accueil</a></nav>
+      </header>
+      <main>
     <section id="authView" hidden>
       <div class="eyebrow">Accès sécurisé</div>
       <h1 id="pageTitle">Compte AEGIS-7</h1>
@@ -118,35 +283,32 @@
 
     <section id="accountView" hidden>
       <div class="eyebrow">Espace sécurisé</div>
-      <div class="section-heading">
-        <div><h1>Mon compte</h1><p class="intro" id="accountEmail"></p></div>
-        <button class="secondary" id="logoutButton" type="button">Déconnexion</button>
-      </div>
+      <div class="section-heading"><div><h1>Mon compte</h1><p class="intro">Abonnement, espace de travail et sauvegardes.</p></div></div>
       <div id="accountError" class="error" role="alert" hidden></div>
       <div id="accountMessage" class="success" role="status" hidden></div>
-      <div class="card stack">
-        <div><h2>Abonnement et quotas</h2><p class="muted" id="billingSummary">Chargement…</p></div>
-        <div class="actions">
-          <a class="secondary" id="portalButton" href="/pricing" hidden>Gérer mon abonnement</a>
-          <a class="secondary" href="/pricing">Voir les offres</a>
-        </div>
-      </div>
-      <div class="card stack" id="workspaceCard" hidden>
-        <div><h2>Espaces de travail</h2><p class="muted small">Chaque espace et ses dossiers sont isolés par workspace_id.</p></div>
-        <label>Choisir l’espace<select id="workspaceSelect"></select></label>
-        <form class="form" id="workspaceForm" hidden>
-          <label>Créer un espace client<input name="name" maxlength="80" required></label>
-          <button class="secondary" type="submit">Créer l’espace</button>
-        </form>
-        <form class="form" id="memberForm" hidden>
-          <label>Ajouter un membre déjà inscrit<input name="email" type="email" maxlength="254" required></label>
-          <button class="secondary" type="submit">Ajouter le membre</button>
-        </form>
-      </div>
-      <div class="card import-card stack" id="localImportCard" hidden>
-        <div><h2>Importer vos dossiers locaux</h2><p class="muted" id="localImportDescription"></p></div>
-        <button class="primary" id="importLocalButton" type="button">Importer en un clic</button>
-        <p class="small muted">Une copie cloud sera ajoutée à l’espace sélectionné; les dossiers d’origine restent dans ce navigateur.</p>
+      <div class="account-grid">
+        <section class="card subscription-card">
+          <div class="section-heading"><div><span class="card-kicker">ABONNEMENT & QUOTA</span><h2 id="billingPlanTitle">Chargement…</h2></div><span class="status-badge" id="subscriptionStatus">Chargement</span></div>
+          <p class="muted" id="billingSummary"></p>
+          <div class="quota-block"><div><span id="quotaLabel">Utilisation mensuelle</span><strong id="quotaValue">—</strong></div><div class="quota-track"><span id="quotaProgress"></span></div></div>
+          <div class="actions"><a class="primary" href="/pricing">Changer d’offre</a><a class="secondary" id="portalButton" href="/pricing" hidden>Gérer ma facturation</a></div>
+        </section>
+        <section class="card profile-card">
+          <span class="card-kicker">PROFIL & SÉCURITÉ</span><h2>Mon espace</h2><p class="profile-email" id="accountEmail"></p>
+          <p class="muted small">Espace actif : <strong id="accountWorkspaceName">Chargement…</strong></p>
+          <button class="secondary" id="logoutButton" type="button">Déconnexion</button>
+        </section>
+        <section class="card data-card">
+          <span class="card-kicker">DONNÉES & SAUVEGARDES</span><h2>Vos dossiers, sous votre contrôle</h2>
+          <div class="actions"><button class="secondary" id="exportCloudData" type="button">Exporter mes données (JSON)</button><button class="secondary" id="importJsonButton" type="button">Importer une sauvegarde JSON</button><input id="importJsonFile" type="file" accept="application/json,.json" hidden></div>
+          <div class="local-import-row" id="localImportCard" hidden><span id="localImportDescription"></span><button class="text-link" id="importLocalButton" type="button">Importer les brouillons du navigateur</button></div>
+        </section>
+        <section class="card stack workspace-card" id="workspaceCard" hidden>
+          <span class="card-kicker">ESPACES CLIENTS</span><h2>Espaces de travail</h2><p class="muted small">Chaque espace et ses dossiers sont isolés.</p>
+          <label>Choisir l’espace<select id="workspaceSelect"></select></label>
+          <form class="form" id="workspaceForm" hidden><label>Créer un espace client<input name="name" maxlength="80" required></label><button class="secondary" type="submit">Créer l’espace</button></form>
+          <form class="form" id="memberForm" hidden><label>Ajouter un membre déjà inscrit<input name="email" type="email" maxlength="254" required></label><button class="secondary" type="submit">Ajouter le membre</button></form>
+        </section>
       </div>
     </section>
 
@@ -159,11 +321,16 @@
         <label>Code d’accès test<input id="testPlanAccessToken" type="password" autocomplete="off"></label>
       </div>
       <div class="plans" id="plansList"></div>
+      <div class="free-plan-banner" id="freePlanBanner"></div>
       <div id="pricingError" class="error" role="alert" hidden></div>
     </section>
-  </main>
+      </main>
+    </div>
+  </div>
   <script>
     const path = location.pathname;
+    document.body.classList.add(['/login', '/signup', '/forgot-password', '/reset-password'].includes(path) ? 'auth-page' : 'workspace-page');
+    document.getElementById('accountBreadcrumb').textContent = path === '/pricing' ? 'Abonnement & tarifs' : 'Mon compte';
     const formError = document.getElementById('formError');
     const formSuccess = document.getElementById('formSuccess');
     const accountError = document.getElementById('accountError');
@@ -195,39 +362,60 @@
     function formData(form) {
       return Object.fromEntries(new FormData(form).entries());
     }
+    function downloadJson(filename, payload) {
+      const objectUrl = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
+    }
     async function loadPlans(container = document.getElementById('plansList'), currentPlan = '', authenticated = false, testPlanAccess = false) {
       const { plans } = await request('/api/plans');
       container.replaceChildren();
-      for (const plan of plans) {
+      const freePlan = plans.find(plan => plan.id === 'free');
+      const freePlanBanner = document.getElementById('freePlanBanner');
+      freePlanBanner.replaceChildren();
+      if (freePlan) {
+        const freeCopy = document.createElement('div');
+        const freeTitle = document.createElement('strong');
+        freeTitle.textContent = `${freePlan.name} · ${freePlan.priceLabel}`;
+        const freeDetail = document.createElement('span');
+        freeDetail.textContent = '3 brouillons au total · 0 export complet par mois · moteur déterministe';
+        freeCopy.append(freeTitle, freeDetail);
+        const freeStatus = document.createElement('span');
+        freeStatus.className = 'free-plan-status';
+        freeStatus.textContent = currentPlan === 'free' ? 'Plan actuel' : 'Disponible';
+        freePlanBanner.append(freeCopy, freeStatus);
+      }
+      for (const plan of plans.filter(entry => entry.id !== 'free')) {
         const card = document.createElement('article');
         card.className = `plan${plan.recommended ? ' recommended' : ''}`;
         const name = document.createElement('h2');
-        name.textContent = `${plan.name}${plan.recommended ? ' · Recommandé' : ''}`;
+        name.textContent = plan.name;
+        if (plan.recommended) {
+          const badge = document.createElement('span');
+          badge.className = 'plan-recommend-badge';
+          badge.textContent = 'Recommandé';
+          card.append(badge);
+        }
         const price = document.createElement('div');
         price.className = 'plan-price';
         price.textContent = plan.priceLabel;
         const detail = document.createElement('p');
         detail.className = 'plan-detail';
-        detail.textContent = plan.id === 'free'
-          ? '3 brouillons au total · 0 export complet par mois · moteur déterministe'
-          : `${plan.includedPerMonth} dossiers complets par mois · ${plan.effectiveUnitPrice}${plan.id === 'agence' ? ' · jusqu’à 5 membres · espaces clients isolés · PDF personnalisé au nom de l’espace' : ''}`;
+        detail.textContent = `${plan.includedPerMonth} dossiers complets par mois · ${plan.effectiveUnitPrice}${plan.id === 'agence' ? ' · jusqu’à 5 membres · espaces clients isolés · PDF personnalisé au nom de l’espace' : ''}`;
         card.append(name, price, detail);
-        if (plan.id === 'free') {
-          const label = document.createElement('span');
-          label.className = 'muted small';
-          label.textContent = currentPlan === 'free' ? 'Plan actuel' : 'Disponible sans paiement';
-          card.append(label);
-        } else {
-          const button = document.createElement('button');
-          button.className = currentPlan === plan.id ? 'secondary' : 'primary';
-          button.type = 'button';
-          button.textContent = currentPlan === plan.id
-            ? 'Plan actuel'
-            : testPlanAccess
-              ? 'Activer sans paiement'
-              : authenticated ? 'Choisir ce plan' : 'Se connecter pour choisir';
-          button.disabled = currentPlan === plan.id;
-          button.addEventListener('click', async () => {
+        const button = document.createElement('button');
+        button.className = currentPlan === plan.id ? 'secondary' : 'primary';
+        button.type = 'button';
+        button.textContent = currentPlan === plan.id
+          ? 'Plan actuel'
+          : testPlanAccess
+            ? 'Activer sans paiement'
+            : authenticated ? 'Choisir ce plan' : 'Se connecter pour choisir';
+        button.disabled = currentPlan === plan.id;
+        button.addEventListener('click', async () => {
             if (!authenticated) {
               location.assign(`/login?plan=${encodeURIComponent(plan.id)}`);
               return;
@@ -254,9 +442,8 @@
               });
               location.assign(url);
             } catch (reason) {             showError(error, reason); }
-          });
-          card.append(button);
-        }
+        });
+        card.append(button);
         container.append(card);
       }
     }
@@ -275,13 +462,26 @@
       return [];
     }
     async function loadAccount() {
-      const { user, billing, workspaces } = await request('/api/auth/me');
+      const { user, billing, workspaces, currentWorkspace } = await request('/api/auth/me');
       accountView.hidden = false;
       document.getElementById('accountEmail').textContent = user.email;
       const usage = billing.usage;
+      const freePlan = billing.plan.id === 'free';
+      const used = freePlan ? usage.draftsLifetime : usage.completeDossiersThisMonth;
+      const limit = freePlan ? usage.draftsLifetimeLimit : usage.completeDossiersMonthlyLimit;
+      document.getElementById('billingPlanTitle').textContent = `Plan ${billing.plan.name}`;
       document.getElementById('billingSummary').textContent = billing.plan.id === 'free'
-        ? `Plan Free · ${usage.draftsLifetime}/${usage.draftsLifetimeLimit} brouillons utilisés · ${usage.completeExportsMonthlyLimit} export complet par mois.`
+        ? `Plan Gratuit · ${usage.draftsLifetime}/${usage.draftsLifetimeLimit} brouillons utilisés · ${usage.completeExportsMonthlyLimit} export complet par mois.`
         : `Plan ${billing.plan.name} · ${usage.completeDossiersThisMonth}/${usage.completeDossiersMonthlyLimit} dossiers complets ce mois-ci · ${usage.completeExportsThisMonth}/${usage.completeExportsMonthlyLimit} exports complets.${billing.testOnly ? ' Accès de test sans facturation.' : ''}`;
+      document.getElementById('quotaLabel').textContent = freePlan ? 'Brouillons utilisés' : 'Dossiers complets ce mois-ci';
+      document.getElementById('quotaValue').textContent = `${used} / ${limit ?? '∞'}`;
+      document.getElementById('quotaProgress').style.width = limit ? `${Math.min(100, used / limit * 100)}%` : '0%';
+      const statusBadge = document.getElementById('subscriptionStatus');
+      statusBadge.textContent = billing.testOnly ? 'Test' : freePlan ? 'Gratuit' : 'Actif';
+      statusBadge.className = `status-badge ${billing.testOnly ? 'test' : freePlan ? 'free' : 'active'}`;
+      const activeWorkspace = workspaces.find(workspace => workspace.selected)
+        || workspaces.find(workspace => workspace.id === currentWorkspace?.id);
+      document.getElementById('accountWorkspaceName').textContent = activeWorkspace?.name || 'Espace sécurisé';
       const portal = document.getElementById('portalButton');
       portal.hidden = billing.plan.id === 'free' || billing.testOnly;
       portal.onclick = async event => {
@@ -317,18 +517,43 @@
       document.getElementById('memberForm').hidden = billing.plan.id !== 'agence';
 
       const localCases = parseLocalCases();
-      const importCard = document.getElementById('localImportCard');
-      importCard.hidden = localCases.length === 0;
-      document.getElementById('localImportDescription').textContent = `${localCases.length} dossier${localCases.length === 1 ? '' : 's'} détecté${localCases.length === 1 ? '' : 's'} sur cet appareil.`;
+      await updateBrowserDraftImport(localCases);
+      document.getElementById('exportCloudData').onclick = async () => {
+        try {
+          const { disputes } = await request('/api/disputes');
+          downloadJson('AEGIS-7-dossiers-cloud.json', {
+            format: 'aegis-7-local-cases-v1',
+            exportedAt: new Date().toISOString(),
+            cases: disputes
+          });
+        } catch (error) { showError(accountError, error); }
+      };
+      document.getElementById('importJsonButton').onclick = () => document.getElementById('importJsonFile').click();
+      document.getElementById('importJsonFile').onchange = async event => {
+        const file = event.target.files?.[0];
+        event.target.value = '';
+        if (!file) return;
+        if (file.size > 1_000_000) {
+          showError(accountError, new Error('La sauvegarde doit faire moins de 1 Mo.'));
+          return;
+        }
+        try {
+          const content = JSON.parse(await file.text());
+          const casesToImport = Array.isArray(content) ? content : content?.cases;
+          if (!Array.isArray(casesToImport) || casesToImport.length > 1000) throw new Error('Fichier JSON invalide (1 000 dossiers maximum).');
+          const result = await importDisputes(casesToImport);
+          showImportResult(result);
+          await updateBrowserDraftImport(localCases);
+        } catch (error) { showError(accountError, error); }
+      };
       document.getElementById('importLocalButton').onclick = async () => {
         try {
-          const result = await request('/api/disputes/import', {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ cases: localCases })
-          });
-          accountMessage.textContent = `${result.imported} dossier${result.imported === 1 ? '' : 's'} importé${result.imported === 1 ? '' : 's'}; ${result.duplicates} doublon${result.duplicates === 1 ? '' : 's'} ignoré${result.duplicates === 1 ? '' : 's'}.`;
-          accountMessage.hidden = false;
+          const { disputes } = await request('/api/disputes');
+          const cloudOrderIds = new Set(disputes.map(item => String(item.orderId)));
+          const pending = localCases.filter(item => !cloudOrderIds.has(String(item.orderId)));
+          const result = await importDisputes(pending);
+          showImportResult(result);
+          await updateBrowserDraftImport(localCases);
         } catch (error) { showError(accountError, error); }
       };
 
@@ -340,12 +565,51 @@
         } catch (error) { showError(accountError, error); }
       }
     }
+    function showImportResult(result) {
+      if (!result.imported) {
+        accountMessage.hidden = true;
+        accountMessage.textContent = '';
+        return;
+      }
+      accountError.hidden = true;
+      accountMessage.textContent = `${result.imported} dossier${result.imported === 1 ? '' : 's'} importé${result.imported === 1 ? '' : 's'}.`;
+      accountMessage.hidden = false;
+      setTimeout(() => { accountMessage.hidden = true; }, 5000);
+    }
+    async function importDisputes(casesToImport) {
+      let imported = 0;
+      let duplicates = 0;
+      for (let index = 0; index < casesToImport.length; index += 100) {
+        const result = await request('/api/disputes/import', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ cases: casesToImport.slice(index, index + 100) })
+        });
+        imported += result.imported;
+        duplicates += result.duplicates;
+      }
+      return { imported, duplicates };
+    }
+    async function updateBrowserDraftImport(localCases) {
+      const { disputes } = await request('/api/disputes');
+      const cloudOrderIds = new Set(disputes.map(item => String(item.orderId)));
+      const pending = localCases.filter(item => !cloudOrderIds.has(String(item.orderId)));
+      const row = document.getElementById('localImportCard');
+      row.hidden = pending.length === 0;
+      document.getElementById('localImportDescription').textContent = `${pending.length} brouillon${pending.length === 1 ? '' : 's'} à importer`;
+    }
 
     if (path === '/pricing') {
       pricingView.hidden = false;
       initializePricing().catch(error => showError(document.getElementById('pricingError'), error));
     } else if (path === '/account') {
-      loadAccount().catch(() => location.replace('/login?next=%2Faccount'));
+      loadAccount().catch(error => {
+        if (error.status === 401) location.replace('/login?next=%2Faccount');
+        else {
+          accountView.hidden = false;
+          showError(accountError, error);
+        }
+      });
     } else {
       authView.hidden = false;
       const [title, intro] = messages[path] || messages['/login'];
@@ -421,7 +685,7 @@
       const plan = new URLSearchParams(location.search).get('plan');
       return ['starter', 'pro', 'agence'].includes(plan)
         ? `/pricing?plan=${encodeURIComponent(plan)}`
-        : '/account';
+        : '/app';
     }
     document.getElementById('forgotForm').addEventListener('submit', async event => {
       event.preventDefault();

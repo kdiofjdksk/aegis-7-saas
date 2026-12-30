@@ -1,7 +1,7 @@
 export const plans = Object.freeze({
   free: Object.freeze({
     id: 'free',
-    name: 'Free',
+    name: 'Gratuit',
     monthlyPriceCents: 0,
     priceLabel: '0 €',
     includedPerMonth: null,
@@ -46,7 +46,7 @@ export const plans = Object.freeze({
   }),
   agence: Object.freeze({
     id: 'agence',
-    name: 'Scale',
+    name: 'Agence',
     monthlyPriceCents: 12700,
     priceLabel: '127,00 €/mois',
     includedPerMonth: 150,

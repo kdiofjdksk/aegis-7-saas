@@ -3,27 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101b1e">
+  <meta name="theme-color" content="#0E1715">
   <meta name="description" content="AEGIS-7 aide les équipes e-commerce à structurer leurs dossiers de litige : diagnostic, audit des pièces déclarées et lettre de contestation à vérifier.">
   <title>AEGIS-7 | Préparer ses dossiers de litige</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 2 62 32 32 62 2 32Z' fill='none' stroke='%23c4f27b' stroke-width='3'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Georgia' font-size='22' fill='%23c4f27b'%3EA%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 2 62 32 32 62 2 32Z' fill='none' stroke='%23B6EF52' stroke-width='3'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Georgia' font-size='22' fill='%23B6EF52'%3EA%3C/text%3E%3C/svg%3E">
   <style>
     :root {
-      color-scheme: dark;
-      --ink: #e9f1ed;
-      --muted: #91a29d;
-      --dim: #657570;
-      --canvas: #101b1e;
-      --panel: #172528;
-      --panel-2: #1c2c2f;
-      --line: #2a3c3e;
-      --lime: #c4f27b;
-      --lime-deep: #7dba4d;
-      --cyan: #77d8cc;
-      --amber: #f0bf72;
-      --red: #ee8b7b;
-      --serif: Georgia, "Times New Roman", serif;
-      --sans: "Trebuchet MS", "Segoe UI", sans-serif;
+      color-scheme: light;
+      --ink: #0E1715;
+      --muted: #64746E;
+      --dim: #6E807A;
+      --canvas: #F7F8F5;
+      --panel: #FFFFFF;
+      --panel-2: #EEF3EF;
+      --line: #E6EAE7;
+      --lime: #B6EF52;
+      --lime-deep: #6F9831;
+      --cyan: #1A4A38;
+      --amber: #9A6700;
+      --red: #A53B36;
+      --serif: "Instrument Serif", "Newsreader", Georgia, "Times New Roman", serif;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     }
     * { box-sizing: border-box; }
     body { margin: 0; min-width: 320px; background: var(--canvas); color: var(--ink); font-family: var(--sans); font-size: 13px; }
@@ -395,6 +395,267 @@
       .conversion-benefits { display: grid; gap: 7px; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+    body { background: var(--canvas); color: var(--ink); }
+    .app { grid-template-columns: 256px minmax(0, 1fr); background: var(--canvas); }
+    .sidebar { position: sticky; top: 0; height: 100vh; background: #0E1715; border-right: 1px solid rgba(255,255,255,.06); padding: 24px 16px 18px; }
+    .brand { padding: 0 8px 24px; }
+    .brand-mark { width: 30px; height: 30px; border-color: #B6EF52; color: #B6EF52; }
+    .brand-name { color: #F4F7F5; font-size: 20px; }
+    .brand-sub { color: #6E807A; }
+    .workspace { border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 12px; margin: 0 0 26px; }
+    .workspace-logo { width: 30px; height: 30px; background: #B6EF52; color: #0E1715; border-radius: 8px; }
+    .workspace-name { color: #F4F7F5; }
+    .workspace-plan { color: #9BAAA4; }
+    .workspace-chevron { margin-left: auto; color: #9BAAA4; }
+    .nav-label { color: #6E807A; font-size: 11px; letter-spacing: 1.4px; padding: 0 10px 8px; }
+    .nav { gap: 4px; margin-bottom: 22px; }
+    .nav button, .sidebar-links > a, .legal-nav summary { position: relative; width: 100%; color: #A8B5AF; border-radius: 8px; padding: 10px; font-size: 12px; text-decoration: none; }
+    .nav button:hover, .nav button.active, .sidebar-links > a:hover, .legal-nav[open] summary { background: #182623; color: #FFFFFF; }
+    .nav button.active { box-shadow: none; }
+    .nav button.active .nav-icon, .sidebar-links .nav-icon { color: #B6EF52; }
+    .nav-active-dot { display: none; width: 6px; height: 6px; margin-left: auto; border-radius: 50%; background: #B6EF52; }
+    .nav button.active .nav-active-dot { display: block; }
+    .nav-icon { flex: 0 0 18px; }
+    .nav-count { color: #DCE7E1; background: #263832; border-radius: 20px; padding: 2px 7px; }
+    .sidebar-links { display: grid; }
+    .legal-nav { color: #A8B5AF; font-size: 12px; }
+    .legal-nav summary { display: flex; align-items: center; cursor: pointer; list-style: none; }
+    .legal-nav summary::-webkit-details-marker { display: none; }
+    .legal-nav > a { display: block; margin: 2px 0 2px 28px; color: #98A9A1; font-size: 11px; text-decoration: none; }
+    .legal-nav > a:hover { color: #B6EF52; }
+    .sidebar-bottom { margin-top: auto; }
+    .trust-card { padding: 15px; border: 1px solid rgba(255,255,255,.10); border-radius: 14px; margin-bottom: 15px; color: #F4F7F5; }
+    .trust-icon { color: #B6EF52; font-size: 18px; }
+    .trust-title { margin-top: 8px; font: 17px var(--serif); }
+    .trust-card p { color: #98A9A1; font-size: 10px; margin: 6px 0 0; line-height: 1.5; }
+    .usage { border-top-color: rgba(255,255,255,.08); }
+    .usage-line, .profile-name { color: #DCE7E1; }
+    .usage strong, .profile-role { color: #98A9A1; }
+    .main { background: #F7F8F5; }
+    .topbar { background: #FFFFFF; border-color: #E6EAE7; padding: 0 36px; }
+    .crumb, .top-status { color: #64746E; }
+    .crumb b { color: #0E1715; }
+    .app-home-link { color: #4F6059; font-size: 11px; }
+    .content { max-width: 1480px; padding: 32px 36px 48px; }
+    h1 { color: #0E1715; font-size: 36px; }
+    .eyebrow { color: #1A4A38; font-weight: 600; }
+    .subtitle, .panel-subtitle { color: #64746E; }
+    .button-primary { background: #0E1715; color: #FFFFFF; border-radius: 9px; font-size: 12px; }
+    .button-primary:hover { background: #1A4A38; }
+    .button-secondary { border-color: #D7DEDA; background: #FFFFFF; color: #25352F; border-radius: 9px; font-size: 11px; }
+    .button-secondary:hover { border-color: #94A69C; background: #F7F8F5; }
+    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; border: 0; background: transparent; margin-bottom: 24px; }
+    .metric { position: relative; min-height: 134px; padding: 18px 20px 14px; border: 1px solid #E6EAE7; border-radius: 16px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(14,23,21,.04), 0 6px 20px rgba(14,23,21,.02); }
+    .metric:nth-child(2) { border-right: 1px solid #E6EAE7; }
+    .metric-label { display: flex; justify-content: space-between; color: #64746E; font-size: 11px; }
+    .metric-info { display: grid; place-items: center; width: 16px; height: 16px; border: 1px solid #DCE3DE; border-radius: 50%; color: #76857F; font-size: 9px; font-style: normal; }
+    .metric-body { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .metric-value { margin-top: 12px; color: #0E1715; font: 700 32px/1.1 var(--sans); font-variant-numeric: tabular-nums; }
+    .metric-foot { color: #76857F; font-size: 10px; margin-top: 9px; }
+    .metric-sparkline { width: 74px; height: 32px; overflow: visible; }
+    .metric-sparkline polyline { fill: none; stroke: #1A4A38; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .columns { grid-template-columns: minmax(0, 1.6fr) minmax(270px, .8fr); gap: 18px; }
+    .panel { border: 1px solid #E6EAE7; border-radius: 16px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(14,23,21,.04), 0 6px 20px rgba(14,23,21,.02); }
+    .panel-title { color: #0E1715; font: 19px var(--serif); }
+    .panel-head { padding: 19px 20px 15px; }
+    .overview-summary-list { margin-top: 18px; }
+    .overview-summary-row { color: #64746E; border-color: #EEF1EE; }
+    .overview-summary-row strong { color: #0E1715; font-variant-numeric: tabular-nums; }
+    .search, .filter-select { border: 1px solid #E1E7E3; border-radius: 999px; background: #FFFFFF; color: #0E1715; padding: 10px 14px; }
+    .search::placeholder { color: #8A9892; }
+    .case-tools { padding: 0 20px 12px; }
+    .tabs { gap: 18px; border-color: #E6EAE7; }
+    .tab { color: #64746E; }
+    .tab.active { color: #0E1715; border-color: #1A4A38; }
+    .table-wrap { overflow-x: auto; }
+    table { min-width: 0; }
+    th { color: #53645D; background: #EEF3EF; font-size: 10px; letter-spacing: .3px; padding: 12px 14px; }
+    td { color: #34443D; border-top: 1px solid #EEF1EE; padding: 14px; font-size: 11px; white-space: normal; }
+    tbody tr { min-height: 68px; }
+    tbody tr:hover, tbody tr.selected { background: #F7FAF7; }
+    .case-cell-main { display: flex; align-items: center; gap: 11px; min-width: 170px; }
+    .case-avatar { flex: 0 0 34px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #EEF3EF; color: #1A4A38; font-size: 10px; font-weight: 700; }
+    .case-id { color: #0E1715; font-size: 12px; }
+    .case-note, .reason-network { color: #73827C; font-size: 10px; }
+    .reason-code { display: block; color: #25352F; font-size: 11px; font-weight: 600; }
+    .reason-network { display: block; margin-top: 4px; }
+    .amount { color: #0E1715; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .status-pill { display: inline-flex; align-items: center; gap: 5px; border: 1px solid transparent; border-radius: 999px; padding: 5px 9px; font-size: 10px; white-space: nowrap; }
+    .status-pill::before { content: "•"; font-size: 14px; line-height: 8px; }
+    .status-pill.due { color: #9A6700; background: #FEF3DC; border-color: #F7E1B2; }
+    .status-pill.incomplete { color: #4B5563; background: #F3F4F6; border-color: #E5E7EB; }
+    .status-pill.complete { color: #15623A; background: #E8F7EE; border-color: #CDEAD7; }
+    .status-pill.due::before { content: "!"; font-size: 10px; font-weight: 700; }
+    .status-pill.incomplete::before { content: "◷"; font-size: 11px; }
+    .status-pill.complete::before { content: "✓"; font-size: 10px; }
+    .deadline-icon { color: #73827C; margin-right: 6px; }
+    .case-actions button { padding: 7px 9px; border-radius: 7px; font-size: 10px; }
+    .case-badge { border-color: #D7E6DC; border-radius: 999px; background: #EEF4F0; color: #1E5631; font-size: 8px; }
+    .panel-footer { border-color: #EEF1EE; color: #64746E; }
+    .text-button { color: #1A4A38; }
+    .selected-case, .signal-panel, .timeline { padding: 20px; }
+    .case-detail-title { color: #0E1715; font: 19px var(--serif); }
+    .case-detail-meta, .meter-caption, .priority-line, .evidence-title { color: #64746E; }
+    .detail-amount { color: #0E1715; font: 700 19px var(--sans); font-variant-numeric: tabular-nums; }
+    .detail-rule, .evidence-row { border-color: #E6EAE7; background-color: #E6EAE7; }
+    .completeness-head { color: #64746E; }
+    .completeness-head strong { color: #1A4A38; }
+    .full-meter, .mini-meter { background: #E6EAE7; border-radius: 999px; overflow: hidden; }
+    .full-meter span, .mini-meter span { background: #1A4A38; }
+    .evidence-row { background: transparent; color: #34443D; }
+    .evidence-row span:last-child { color: #64746E; }
+    .evidence-check { border-color: #B9C9BF; color: #1A4A38; }
+    .evidence-row.missing .evidence-check { border-color: #E9D7AA; color: #9A6700; }
+    .quick-language, .signal-label, .signal-text, .timeline-copy span { color: #64746E; }
+    .language-options { border-color: #E1E7E3; background: #F7F8F5; }
+    .language-options button { color: #64746E; }
+    .language-options button[aria-pressed="true"] { background: #0E1715; color: #FFFFFF; }
+    .generation-progress, .timeline-copy { color: #34443D; }
+    .generation-progress-track { background: #E6EAE7; }
+    .generation-progress-track span { background: #1A4A38; }
+    .signal-count { color: #9A6700; font-variant-numeric: tabular-nums; }
+    .timeline-dot-wrap::after { background: #DCE5DF; }
+    .timeline-dot { background: #1A4A38; }
+    .demo-note { color: #64746E; }
+    .modal { background: #FFFFFF; color: #0E1715; border: 1px solid #E1E7E3; border-radius: 16px; box-shadow: 0 24px 80px rgba(14,23,21,.18); }
+    .modal-head, .modal-foot { border-color: #E6EAE7; }
+    .modal-title { color: #0E1715; }
+    .modal-desc, .modal-body p, .modal-label { color: #64746E; }
+    .modal-input { color: #0E1715; background: #FFFFFF; border-color: #D7DEDA; border-radius: 8px; }
+    .close-button { color: #64746E; }
+    .export-menu { background: #FFFFFF; border-color: #E1E7E3; border-radius: 10px; box-shadow: 0 10px 25px rgba(14,23,21,.12); }
+    .export-menu button { color: #25352F; }
+    .export-menu button:hover { background: #F1F4F1; }
+    .marketing { color: #0E1715; background: #F7F8F5; }
+    .marketing-nav { border-color: #E6EAE7; }
+    .marketing-brand, .marketing .brand-name { color: #0E1715; }
+    .marketing .brand-sub { color: #64746E; }
+    .marketing-links a, .marketing-signin { color: #53645D; }
+    .marketing-links a:hover, .marketing-signin:hover, .marketing-join { color: #1A4A38; }
+    .marketing-eyebrow { color: #1A4A38; }
+    .marketing h1 { color: #0E1715; }
+    .marketing-lead { color: #53645D; }
+    .marketing-trust, .marketing-section-intro { color: #64746E; }
+    .marketing .button-primary { background: #0E1715; color: #FFFFFF; }
+    .marketing .button-primary:hover { background: #1A4A38; }
+    .marketing .button-secondary { color: #25352F; border-color: #D7DEDA; background: #FFFFFF; }
+    .preview-card { border: 1px solid #263832; border-radius: 16px; background: #0E1715; box-shadow: 0 24px 55px rgba(14,23,21,.16); color: #F4F7F5; }
+    .preview-kicker, .preview-meta { color: #A8B5AF; }
+    .preview-badge { border-color: #627648; color: #D5EF9E; }
+    .preview-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 15px 0; }
+    .preview-kpis div { padding: 10px; border: 1px solid rgba(255,255,255,.1); border-radius: 9px; }
+    .preview-kpis span, .preview-kpis strong { display: block; }
+    .preview-kpis span { color: #A8B5AF; font-size: 9px; }
+    .preview-kpis strong { margin-top: 5px; color: #F4F7F5; font: 20px var(--serif); font-variant-numeric: tabular-nums; }
+    .preview-table { border: 1px solid rgba(255,255,255,.1); border-radius: 9px; overflow: hidden; font-size: 9px; }
+    .preview-table > div { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; padding: 10px; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .preview-table > div:first-child { color: #A8B5AF; background: #182623; }
+    .preview-table > div:last-child { border-bottom: 0; }
+    .preview-status { color: #F0CC77; }
+    .preview-next { border-color: #B6EF52; background: rgba(255,255,255,.04); color: #A8B5AF; }
+    .preview-next strong { color: #F4F7F5; }
+    .marketing-section h2 { color: #0E1715; }
+    .benefit-card, .step-card { border-color: #E6EAE7; border-radius: 13px; background: #FFFFFF; }
+    .benefit-card h3, .step-card h3 { color: #0E1715; }
+    .benefit-card p, .step-card p { color: #64746E; }
+    .benefit-number, .step-number { color: #1A4A38; }
+    .honesty-panel { border-color: #DCE4DE; border-radius: 14px; background: #FFFFFF; }
+    .honesty-panel h2 { color: #0E1715; }
+    .honesty-panel p { color: #64746E; }
+    .marketing-footer { border-color: #E1E7E3; color: #64746E; }
+    .marketing-footer a { color: #53645D; }
+    .marketing-plan-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .marketing-plan-row article { padding: 17px; border: 1px solid #E6EAE7; border-radius: 13px; background: #FFFFFF; }
+    .marketing-plan-row article.featured { border: 2px solid #0E1715; box-shadow: inset 0 3px #B6EF52; }
+    .marketing-plan-row span, .marketing-plan-row strong { display: block; }
+    .marketing-plan-row span { color: #53645D; font-size: 11px; }
+    .marketing-plan-row strong { margin-top: 12px; color: #0E1715; font: 26px var(--serif); font-variant-numeric: tabular-nums; }
+    .marketing-plan-row small { margin-left: 4px; color: #64746E; font: 11px var(--sans); }
+    .marketing-plan-row p { margin: 7px 0 0; color: #64746E; font-size: 10px; }
+    .marketing-pricing-cta { margin-top: 15px; text-decoration: none; }
+    .page-heading.cases-active .page-actions { display: none; }
+    .case-head-actions { display: flex; align-items: center; gap: 8px; }
+    .cases-heading { display: grid; grid-template-columns: auto auto; gap: 5px 9px; align-items: center; }
+    .cases-heading .panel-subtitle { grid-column: 1 / -1; }
+    .case-total { padding: 3px 8px; border-radius: 20px; background: #F1F4F1; color: #53645D; font: 10px var(--sans); font-variant-numeric: tabular-nums; }
+    .generation-error, .form-error { color: #8A302B; }
+    .generation-error { border: 1px solid #F2D2CE; border-left: 3px solid #A53B36; border-radius: 8px; background: #FFF4F2; }
+    .conversion-card { border-color: #E6EAE7; border-radius: 14px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(14,23,21,.04), 0 6px 20px rgba(14,23,21,.02); }
+    .conversion-card h3 { color: #0E1715; }
+    .conversion-benefits { color: #53645D; }
+    .conversion-note { color: #64746E; }
+    .form-section-title { color: #1A4A38; }
+    .security-note { border-color: #D8A843; border-radius: 8px; background: #FFF8E9; color: #72500D !important; }
+    .dossier-section { border-color: #E6EAE7; border-radius: 10px; background: #FFFFFF; }
+    .dossier-section h3 { color: #1A4A38; }
+    .dossier-section h4 { color: #0E1715; }
+    .dossier-section p, .dossier-section li { color: #34443D; }
+    .dossier-table th { background: #EEF3EF; color: #53645D; }
+    .dossier-table th, .dossier-table td { border-color: #E6EAE7; color: #34443D; }
+    .toast { border: 1px solid #CDEAD7; border-radius: 10px; background: #E8F7EE; color: #15623A; }
+    .empty-state { color: #64746E; }
+    .empty-title { color: #0E1715; }
+    @media (max-width: 1060px) and (min-width: 768px) {
+      .app { grid-template-columns: 256px minmax(0, 1fr); }
+      .content, .topbar { padding-left: 24px; padding-right: 24px; }
+      .columns { grid-template-columns: minmax(0, 1fr); }
+      .right-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 767px) {
+      .app { display: block; }
+      .sidebar { position: sticky; z-index: 8; top: 0; height: auto; padding: 10px 12px; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+      .brand { padding: 0 5px 9px; }
+      .workspace { display: none; }
+      .nav-label, .sidebar-bottom { display: none; }
+      .nav { display: flex; flex-wrap: wrap; gap: 3px; margin: 0 0 3px; }
+      .nav button, .sidebar-links > a, .legal-nav summary { width: auto; flex: 1 1 auto; justify-content: center; padding: 8px 7px; font-size: 10px; white-space: nowrap; }
+      .nav-active-dot, .nav-icon { display: none !important; }
+      .legal-nav { flex: 1 1 100%; }
+      .legal-nav > a { display: inline-block; margin: 4px 8px 0; }
+      .topbar { min-height: 50px; height: auto; padding: 9px 14px; }
+      .top-actions { gap: 10px; flex-wrap: wrap; }
+      .app-home-link { font-size: 10px; }
+      .content { padding: 21px 14px 32px; }
+      .page-heading { gap: 12px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .metric { min-height: 120px; padding: 14px; border-right: 1px solid #E6EAE7; }
+      .metric-value { font-size: 27px; }
+      .metric-sparkline { width: 48px; }
+      .columns, .right-stack { grid-template-columns: minmax(0, 1fr); }
+      .right-stack .panel:first-child { grid-row: auto; }
+      .panel-head { align-items: stretch; }
+      .case-head-actions { flex-wrap: wrap; }
+      .case-tools { flex-wrap: wrap; }
+      .search { width: 100%; min-width: 0; }
+      .filter-select { max-width: 100%; }
+      .tabs { overflow-x: auto; white-space: nowrap; }
+      .table-wrap { overflow: visible; }
+      .table-wrap table { display: block; min-width: 0; }
+      .table-wrap thead { display: none; }
+      .table-wrap tbody { display: grid; gap: 10px; padding: 10px; }
+      .table-wrap tbody tr:not(.empty-row) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid #E6EAE7; border-radius: 13px; background: #FFFFFF; }
+      .table-wrap tbody td { display: block; min-width: 0; padding: 10px 12px; border: 0; white-space: normal; overflow-wrap: anywhere; }
+      .table-wrap tbody td:first-child { grid-column: 1 / -1; border-bottom: 1px solid #EEF1EE; }
+      .table-wrap tbody td:nth-child(2), .table-wrap tbody td:nth-child(3), .table-wrap tbody td:nth-child(4), .table-wrap tbody td:nth-child(5) { display: block; }
+      .table-wrap tbody td:nth-child(2)::before, .table-wrap tbody td:nth-child(3)::before, .table-wrap tbody td:nth-child(4)::before, .table-wrap tbody td:nth-child(5)::before { display: block; margin-bottom: 5px; color: #76857F; font-size: 9px; text-transform: uppercase; }
+      .table-wrap tbody td:nth-child(2)::before { content: "Montant"; }
+      .table-wrap tbody td:nth-child(3)::before { content: "Motif"; }
+      .table-wrap tbody td:nth-child(4)::before { content: "Statut"; }
+      .table-wrap tbody td:nth-child(5)::before { content: "Échéance"; }
+      .table-wrap tbody td:nth-child(6) { grid-column: 1 / -1; border-top: 1px solid #EEF1EE; }
+      .table-wrap .case-actions button { min-height: 38px; flex: 1; justify-content: center; }
+      .marketing-nav { min-height: 64px; padding: 0 15px; }
+      .marketing-content { padding: 40px 16px 34px; }
+      .marketing-hero { grid-template-columns: minmax(0,1fr); gap: 24px; }
+      .marketing h1 { font-size: 38px; }
+      .marketing-plan-row { grid-template-columns: 1fr; }
+      .marketing-footer { padding: 18px 16px 24px; }
+    }
+    @media (max-width: 420px) {
+      .case-head-actions button { flex: 1; padding-inline: 8px; font-size: 10px; }
+      .top-actions { gap: 8px; }
+      .app-home-link { font-size: 9px; }
+    }
   </style>
 </head>
 <body>
@@ -431,13 +692,13 @@
           <p class="marketing-trust">Pensé pour les équipes e-commerce et les agences qui accompagnent des marchands.<br>La démo n’exige ni compte ni carte bancaire.</p>
         </div>
         <aside class="preview-card" aria-label="Aperçu d’un dossier de démonstration fictif">
-          <div class="preview-head"><span class="preview-kicker">Aperçu d’un dossier</span><span class="preview-badge">EXEMPLE FICTIF</span></div>
-          <div class="preview-order">Commande #DEMO-A7-001</div>
-          <div class="preview-meta">Visa · Motif 13.1 · Marchandise non reçue</div>
-          <div class="preview-meta" style="margin-top:7px">249,00 EUR · Transporteur déclaré : Colissimo</div>
-          <div class="preview-score"><span>Indice des éléments déclarés</span><strong>90/100</strong></div>
-          <div class="preview-meter" aria-hidden="true"><span style="width:90%"></span></div>
-          <p class="preview-next"><strong>À vérifier avant soumission</strong><br>Le dossier ne vérifie ni les documents eux-mêmes ni la décision de la banque émettrice.</p>
+          <div class="preview-head"><span class="preview-kicker">Tableau de bord</span><span class="preview-badge">EXEMPLE FICTIF</span></div>
+          <div class="preview-kpis">
+            <div><span>Montant suivi</span><strong>249 €</strong></div><div><span>Indice moyen</span><strong>90/100</strong></div>
+            <div><span>Dossiers</span><strong>01</strong></div><div><span>Échéance</span><strong>04 j</strong></div>
+          </div>
+          <div class="preview-table"><div><strong>Dossier</strong><strong>Montant</strong><strong>Statut</strong></div><div><span>#DEMO-A7-001 · Visa 13.1</span><span>249,00 €</span><span class="preview-status">À vérifier</span></div></div>
+          <p class="preview-next"><strong>Exemple fictif, non prédictif.</strong><br>L’indice ne vérifie pas les pièces ni la décision de la banque émettrice.</p>
         </aside>
       </section>
       <section class="marketing-section" id="features" aria-labelledby="featuresTitle">
@@ -464,6 +725,16 @@
           <button class="button-primary" id="launchDemoFooter" type="button">Explorer le dossier fictif →</button>
         </div>
       </section>
+      <section class="marketing-section" id="plans-preview" aria-labelledby="plansPreviewTitle">
+        <h2 id="plansPreviewTitle">Une offre adaptée à votre volume.</h2>
+        <p class="marketing-section-intro">Tarifs mensuels transparents. Consultez les quotas et conditions détaillées avant de choisir.</p>
+        <div class="marketing-plan-row">
+          <article><span>Starter</span><strong>21,99 €<small>/ mois</small></strong><p>5 dossiers complets</p></article>
+          <article class="featured"><span>Pro · Recommandé</span><strong>49,99 €<small>/ mois</small></strong><p>25 dossiers complets</p></article>
+          <article><span>Agence</span><strong>127,00 €<small>/ mois</small></strong><p>150 dossiers · jusqu’à 5 membres</p></article>
+        </div>
+        <a class="button-primary marketing-pricing-cta" href="/pricing">Comparer les offres →</a>
+      </section>
     </main>
     <footer class="marketing-footer">
       AEGIS-7 · Aperçu produit · La démonstration ne déclenche aucun paiement. Les données fictives restent dans ce navigateur et peuvent être supprimées depuis l’espace de travail.
@@ -473,14 +744,21 @@
   <div class="app" hidden>
     <aside class="sidebar">
       <div class="brand"><div class="brand-mark"><span>A</span></div><div><div class="brand-name">AEGIS-7</div><div class="brand-sub">OPÉRATIONS LITIGES</div></div></div>
-      <div class="workspace"><div class="workspace-logo">A7</div><div><div class="workspace-name">Espace local</div><div class="workspace-plan">Dossiers sur cet appareil</div></div></div>
-      <div class="nav-label">Espace de travail</div>
+      <div class="workspace"><div class="workspace-logo">A7</div><div><div class="workspace-name">Espace sécurisé</div><div class="workspace-plan">Dossiers sur cet appareil</div></div><span class="workspace-chevron" aria-hidden="true">⌄</span></div>
+      <div class="nav-label">Opérations</div>
       <nav class="nav" aria-label="Navigation principale">
-        <button class="active" data-view="overview" aria-current="page"><span class="nav-icon">◫</span>Vue d’ensemble</button>
-        <button data-view="cases"><span class="nav-icon">▤</span>Litiges <span class="nav-count" id="navCount">0</span></button>
-        <button data-view="analytics"><span class="nav-icon">⌁</span>Analyses</button>
+        <button class="active" data-view="overview" aria-current="page"><span class="nav-icon">◫</span>Vue d’ensemble<span class="nav-active-dot"></span></button>
+        <button data-view="cases"><span class="nav-icon">▤</span>Litiges <span class="nav-count" id="navCount">0</span><span class="nav-active-dot"></span></button>
+        <button data-view="analytics"><span class="nav-icon">⌁</span>Analyses<span class="nav-active-dot"></span></button>
+      </nav>
+      <div class="nav-label">Compte</div>
+      <nav class="nav sidebar-links" aria-label="Compte">
+        <a href="/pricing"><span class="nav-icon">◇</span>Abonnement & tarifs</a>
+        <a href="/account"><span class="nav-icon">◎</span>Mon compte & facturation</a>
+        <details class="legal-nav"><summary><span class="nav-icon">§</span>Pages légales</summary><a href="/mentions-legales">Mentions légales</a><a href="/cgv">Conditions générales</a><a href="/confidentialite">Confidentialité</a></details>
       </nav>
       <div class="sidebar-bottom">
+        <section class="trust-card"><span class="trust-icon" aria-hidden="true">⛨</span><div class="trust-title">La confiance, par défaut.</div><p>Données isolées · Sans accès API bancaire.</p></section>
         <div class="usage"><div class="usage-line"><span>Stockage</span><strong>Navigateur</strong></div><div class="usage-note">Les données restent sur cet appareil</div></div>
         <div class="profile"><div class="avatar">A7</div><div><div class="profile-name">Compte local</div><div class="profile-role">Données non synchronisées</div></div></div>
       </div>
@@ -494,10 +772,10 @@
         </section>
         <div id="overviewView">
           <section class="metrics" aria-label="Indicateurs clés">
-          <div class="metric"><div class="metric-label">Montant enregistré</div><div class="metric-value" id="totalAmount">0 €</div><div class="metric-foot">D’après vos dossiers locaux</div></div>
-          <div class="metric"><div class="metric-label">Échéances sous 7 jours</div><div class="metric-value" id="dueCount">0</div><div class="metric-foot">Calculées depuis les dates saisies</div></div>
-          <div class="metric"><div class="metric-label">Litiges enregistrés</div><div class="metric-value" id="caseCount">0</div><div class="metric-foot">Sauvegardés dans ce navigateur</div></div>
-          <div class="metric"><div class="metric-label">Indice moyen</div><div class="metric-value" id="averageCompleteness">—</div><div class="metric-foot">Pièces déclarées, jamais une probabilité de gain</div></div>
+          <div class="metric"><div class="metric-label">Montant contesté <span class="metric-info" title="Somme des montants déclarés dans vos dossiers.">i</span></div><div class="metric-body"><div class="metric-value" id="totalAmount">0 €</div><svg class="metric-sparkline" viewBox="0 0 100 32" aria-hidden="true"><polyline data-sparkline="amount" points="" /></svg></div><div class="metric-foot">Dossiers enregistrés · temps réel</div></div>
+          <div class="metric"><div class="metric-label">Indice moyen <span class="metric-info" title="Moyenne des indices déterministes des dossiers locaux.">i</span></div><div class="metric-body"><div class="metric-value" id="averageCompleteness">—</div><svg class="metric-sparkline" viewBox="0 0 100 32" aria-hidden="true"><polyline data-sparkline="score" points="" /></svg></div><div class="metric-foot">Pièces déclarées · pas une probabilité de gain</div></div>
+          <div class="metric"><div class="metric-label">Litiges enregistrés <span class="metric-info" title="Nombre de dossiers présents dans ce navigateur.">i</span></div><div class="metric-body"><div class="metric-value" id="caseCount">0</div><svg class="metric-sparkline" viewBox="0 0 100 32" aria-hidden="true"><polyline data-sparkline="count" points="" /></svg></div><div class="metric-foot">Dossiers locaux · temps réel</div></div>
+          <div class="metric"><div class="metric-label">Échéances prioritaires <span class="metric-info" title="Échéances sous 7 jours ou dépassées.">i</span></div><div class="metric-body"><div class="metric-value" id="dueCount">0</div><svg class="metric-sparkline" viewBox="0 0 100 32" aria-hidden="true"><polyline data-sparkline="due" points="" /></svg></div><div class="metric-foot">Calculées depuis les dates saisies</div></div>
           </section>
           <div class="columns">
             <section class="panel overview-summary" aria-labelledby="overviewSummaryTitle">
@@ -526,14 +804,14 @@
         </div>
         <section id="casesView" hidden aria-labelledby="casesTitle">
           <section class="panel" aria-labelledby="casesTitle">
-            <div class="panel-head"><div><div class="panel-title" id="casesTitle">Tous les litiges</div><div class="panel-subtitle">Dossiers stockés uniquement dans ce navigateur</div></div><div class="case-tools"><input class="search" id="caseSearch" type="search" placeholder="Rechercher un litige" aria-label="Rechercher un litige"><select class="filter-select" id="statusFilter" aria-label="Filtrer les litiges"><option value="all">Tous</option><option value="due">Échéance proche</option><option value="incomplete">À compléter</option><option value="complete">Informations complètes</option></select></div></div>
+          <div class="panel-head"><div class="cases-heading"><div class="panel-title" id="casesTitle">Litiges récents</div><span class="case-total" id="allCountBadge">0</span><div class="panel-subtitle">Dossiers stockés uniquement dans ce navigateur</div></div><div class="case-head-actions"><button class="button-secondary" id="testExampleInline" type="button">Tester un exemple</button><button class="button-primary" id="newCaseInline" type="button">＋ Nouveau litige</button></div></div><div class="case-tools"><input class="search" id="caseSearch" type="search" placeholder="Rechercher un litige..." aria-label="Rechercher un litige"><select class="filter-select" id="statusFilter" aria-label="Filtrer les litiges"><option value="all">Tous les statuts</option><option value="due">Urgent</option><option value="incomplete">À compléter</option><option value="complete">Complet</option></select></div>
             <div class="tabs" role="tablist" aria-label="Filtres rapides">
               <button class="tab active" data-tab="all" role="tab" aria-selected="true">Tous <span id="allCount">0</span></button>
               <button class="tab" data-tab="due" role="tab" aria-selected="false">Échéance proche <span id="urgentCount">0</span></button>
               <button class="tab" data-tab="incomplete" role="tab" aria-selected="false">À compléter <span id="incompleteCount">0</span></button>
               <button class="tab" data-tab="complete" role="tab" aria-selected="false">Informations complètes</button>
             </div>
-            <div class="table-wrap"><table><thead><tr><th>Dossier</th><th>Réseau</th><th>Motif</th><th>Montant</th><th>Échéance</th><th>Indice</th><th>Actions</th></tr></thead><tbody id="caseRows"></tbody></table></div>
+            <div class="table-wrap"><table><thead><tr><th>Dossier</th><th>Montant</th><th>Motif</th><th>Statut</th><th>Échéance</th><th>Actions</th></tr></thead><tbody id="caseRows"></tbody></table></div>
             <div class="panel-footer"><span id="rowCount">0 litige</span><button class="text-button" id="viewAll">Réinitialiser les filtres</button></div>
           </section>
         </section>
@@ -780,7 +1058,7 @@
       if (!filtered.length) {
         const row = element('tr', undefined, 'empty-row');
         const cell = element('td');
-        cell.colSpan = 7;
+        cell.colSpan = 6;
         if (!cases.length) {
           const card = element('section', undefined, 'conversion-card');
           card.append(element('h3', 'Transformez un litige carte en dossier prêt à déposer.'));
@@ -823,47 +1101,39 @@
           row.dataset.case = item.id;
           if (item.id === selectedId) row.classList.add('selected');
           const caseCell = element('td');
+          const caseContent = element('div', undefined, 'case-cell-main');
+          const avatarLabel = item.network === 'Visa' ? 'V1' : item.network === 'Mastercard' ? 'MC' : 'AX';
+          caseContent.append(element('span', avatarLabel, 'case-avatar'));
+          const caseCopy = element('div');
           const caseId = element('div', `#${item.orderId}`, 'case-id');
           if (item.isExample) caseId.append(element('span', 'Exemple', 'case-badge'));
-          caseCell.append(
-            caseId,
-            element('div', `Créé le ${formatDate(item.createdAt.slice(0, 10))}`, 'case-note'),
-            element('div', `${item.network} · ${item.reasonCode || 'Motif non renseigné'}`, 'mobile-case-meta')
+          caseCopy.append(caseId, element('div', `${item.network} · Indice ${score}/100`, 'case-note'));
+          caseContent.append(caseCopy);
+          caseCell.append(caseContent);
+          const reasonCell = element('td');
+          reasonCell.append(
+            element('strong', item.reasonCode || 'Motif non renseigné', 'reason-code'),
+            element('span', item.network, 'reason-network')
           );
-          const scoreGroup = element('div', undefined, 'completeness');
-          const miniMeter = element('div', undefined, 'mini-meter');
-          const miniMeterValue = element('span', undefined, scoreBand(score));
-          miniMeterValue.style.width = `${score}%`;
-          miniMeter.append(miniMeterValue);
-          scoreGroup.append(miniMeter, document.createTextNode(`${score}/100`));
-          const status = element('span', deadlineLabel(item), `status ${itemState}`);
-          const networkCell = element('td', item.network, 'network');
-          const reasonCell = element('td', item.reasonCode);
           const amountCell = element('td', formatAmount(item.amount, item.currency), 'amount');
           const deadlineCell = element('td');
-          const scoreLabelCell = element('td');
+          const statusCell = element('td');
           const actionsCell = element('td');
           amountCell.dataset.label = 'Montant';
+          reasonCell.dataset.label = 'Motif';
+          statusCell.dataset.label = 'Statut';
           deadlineCell.dataset.label = 'Échéance';
-          scoreLabelCell.dataset.label = 'Indice';
           actionsCell.dataset.label = 'Actions';
-          deadlineCell.append(status);
-          scoreLabelCell.append(scoreGroup);
+          const stateLabel = { due: 'Urgent', incomplete: 'À compléter', complete: 'Complet' }[itemState];
+          statusCell.append(element('span', stateLabel, `status-pill ${itemState}`));
+          deadlineCell.append(element('span', '◷', 'deadline-icon'), element('span', deadlineLabel(item)));
           const actionGroup = element('div', undefined, 'case-actions');
           actionGroup.append(
             makeActionButton('Modifier', editCase, item, true),
             makeActionButton('Supprimer', confirmDeleteCase, item)
           );
           actionsCell.append(actionGroup);
-          row.append(
-            caseCell,
-            networkCell,
-            reasonCell,
-            amountCell,
-            deadlineCell,
-            scoreLabelCell,
-            actionsCell
-          );
+          row.append(caseCell, amountCell, reasonCell, statusCell, deadlineCell, actionsCell);
           row.addEventListener('click', event => {
             if (event.target.closest('button')) return;
             selectedId = item.id;
@@ -874,6 +1144,36 @@
         });
       }
       document.getElementById('rowCount').textContent = `${filtered.length} litige${filtered.length === 1 ? '' : 's'} affiché${filtered.length === 1 ? '' : 's'}`;
+    }
+    function renderSparklines() {
+      const recent = [...cases]
+        .sort((first, second) => Date.parse(first.createdAt) - Date.parse(second.createdAt))
+        .slice(-6);
+      const oneCurrency = new Set(cases.map(item => item.currency)).size <= 1;
+      const series = {
+        amount: oneCurrency ? recent.map(item => item.amount) : [],
+        score: recent.map(completeness),
+        count: recent.map((_, index) => index + 1),
+        due: recent.map(item => {
+          const days = daysUntilDeadline(item);
+          return Number(days !== null && days <= 7);
+        })
+      };
+      document.querySelectorAll('[data-sparkline]').forEach(line => {
+        const values = series[line.dataset.sparkline] || [];
+        if (!values.length) {
+          line.setAttribute('points', '');
+          return;
+        }
+        const min = Math.min(...values);
+        const max = Math.max(...values);
+        const points = values.map((value, index) => {
+          const x = values.length === 1 ? 50 : index * 100 / (values.length - 1);
+          const y = max === min ? 16 : 28 - (value - min) / (max - min) * 24;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        });
+        line.setAttribute('points', points.join(' '));
+      });
     }
     function renderMetrics() {
       const groupedTotals = cases.reduce((totals, item) => {
@@ -892,6 +1192,7 @@
       document.getElementById('averageCompleteness').textContent = average === null ? '—' : `${average}/100`;
       document.getElementById('navCount').textContent = String(cases.length);
       document.getElementById('allCount').textContent = String(cases.length);
+      document.getElementById('allCountBadge').textContent = String(cases.length);
       document.getElementById('urgentCount').textContent = String(dueCases);
       document.getElementById('incompleteCount').textContent = String(cases.filter(item => completeness(item) < 100).length);
       document.getElementById('signalCount').textContent = String(dueCases);
@@ -900,6 +1201,7 @@
       document.getElementById('overviewView').hidden = currentView !== 'overview';
       document.getElementById('analyticsView').hidden = currentView !== 'analytics';
       document.getElementById('breadcrumb').textContent = currentView === 'cases' ? 'Litiges' : currentView === 'analytics' ? 'Analyses' : 'Vue d’ensemble';
+      document.querySelector('.page-heading').classList.toggle('cases-active', currentView === 'cases');
       document.querySelectorAll('.nav button').forEach(button => {
         const selected = button.dataset.view === currentView;
         button.classList.toggle('active', selected);
@@ -907,6 +1209,7 @@
         else button.removeAttribute('aria-current');
       });
       syncFilterControls();
+      renderSparklines();
     }
     function renderSelected() {
       const item = cases.find(entry => entry.id === selectedId);
@@ -1134,6 +1437,8 @@
     function closeModal() { modal.classList.remove('open'); }
     document.getElementById('newCase').addEventListener('click', () => openModal());
     document.getElementById('testExample').addEventListener('click', createExampleCase);
+    document.getElementById('newCaseInline').addEventListener('click', () => openModal());
+    document.getElementById('testExampleInline').addEventListener('click', createExampleCase);
     document.querySelectorAll('[data-letter-language]').forEach(button => button.addEventListener('click', () => {
       const item = cases.find(entry => entry.id === selectedId);
       const language = button.dataset.letterLanguage;
@@ -1416,7 +1721,7 @@
           const profile = response.ok ? await response.json() : null;
           const workspaceName = profile?.workspaces?.find(workspace => workspace.selected)?.name;
           if (profile?.billing?.plan.id !== 'agence' || typeof workspaceName !== 'string' || !workspaceName.trim()) {
-            throw new Error('Impossible de vérifier le nom de l’espace Scale pour ce PDF.');
+            throw new Error('Impossible de vérifier le nom de l’espace Agence pour ce PDF.');
           }
           const printBrand = document.getElementById('printBrand');
           printBrand.textContent = workspaceName;
@@ -1734,7 +2039,8 @@
       }
     });
     document.getElementById('currentDate').setAttribute('datetime', new Date().toISOString());
-    renderDashboard();
+    if (location.pathname === '/app') openWorkspace();
+    else renderDashboard();
   </script>
 </body>
 </html>

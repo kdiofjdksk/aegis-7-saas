@@ -25,7 +25,7 @@ export class WorkspaceService {
   }
 
   async create(principal, name) {
-    if (principal.plan !== 'agence') throw httpError('La création de plusieurs espaces est réservée au plan Scale.', 403);
+    if (principal.plan !== 'agence') throw httpError('La création de plusieurs espaces est réservée au plan Agence.', 403);
     if (typeof name !== 'string' || !name.trim() || name.trim().length > 80) {
       throw httpError('Le nom de l’espace est invalide.', 400);
     }
@@ -50,7 +50,7 @@ export class WorkspaceService {
   }
 
   async addMember(principal, workspaceId, email) {
-    if (principal.plan !== 'agence') throw httpError('L’ajout de membres est réservé au plan Scale.', 403);
+    if (principal.plan !== 'agence') throw httpError('L’ajout de membres est réservé au plan Agence.', 403);
     if (typeof email !== 'string' || email.length > 254) throw httpError('Adresse e-mail invalide.', 400);
     const admin = await this.database.query(
       `SELECT m.role, w.parent_workspace_id
@@ -58,7 +58,7 @@ export class WorkspaceService {
        WHERE m.user_id = ? AND m.workspace_id = ?`,
       [principal.id, principal.billingWorkspaceId]
     );
-    if (!['owner', 'admin'].includes(admin.rows[0]?.role)) throw httpError('Accès réservé à un administrateur du workspace Scale.', 403);
+    if (!['owner', 'admin'].includes(admin.rows[0]?.role)) throw httpError('Accès réservé à un administrateur de l’agence.', 403);
     const workspace = await this.database.query(
       'SELECT id FROM workspaces WHERE id = ? AND (id = ? OR parent_workspace_id = ?)',
       [workspaceId, principal.billingWorkspaceId, principal.billingWorkspaceId]
@@ -78,7 +78,7 @@ export class WorkspaceService {
           [principal.billingWorkspaceId, principal.billingWorkspaceId]
         );
         if (Number(memberCount.rows[0]?.count || 0) >= plans.agence.members) {
-          throw httpError('La limite de cinq membres de l’espace Scale est atteinte.', 409);
+          throw httpError('La limite de cinq membres de l’espace Agence est atteinte.', 409);
         }
         await tx.query(
           'INSERT INTO workspace_members (workspace_id, user_id, role, created_at) VALUES (?, ?, ?, ?)',
