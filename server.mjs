@@ -664,7 +664,9 @@ const legalPages = {
     title: 'Conditions générales de vente',
     body: `<h2>Service et commande</h2><p>AEGIS-7 fournit des outils d’aide à la structuration de dossiers de litige et à la préparation de brouillons. Les offres et tarifs en vigueur sont présentés sur la <a href="/pricing">page des offres</a>. Le service ne garantit ni l’acceptation d’un dossier ni l’issue d’un litige.</p><h2>Tarifs et offre de lancement</h2><ul>${['starter', 'pro', 'agence'].map(id => {
       const plan = plans[id];
-      return `<li><strong>${plan.name} :</strong> ${plan.promoPriceLabel} pendant ${plan.promoDurationMonths} mois, puis ${plan.priceLabel} sans engagement.</li>`;
+      return plan.promoPriceLabel
+        ? `<li><strong>${plan.name} :</strong> ${plan.promoPriceLabel} pendant ${plan.promoDurationMonths} mois, puis ${plan.priceLabel} sans engagement.</li>`
+        : `<li><strong>${plan.name} :</strong> ${plan.priceLabel}.</li>`;
     }).join('')}</ul><h2>Informations à compléter</h2><p>Les modalités détaillées de souscription, de renouvellement, de résiliation, de rétractation et de règlement des litiges doivent être complétées et validées par l’éditeur avant commercialisation.</p>`
   },
   '/confidentialite': {

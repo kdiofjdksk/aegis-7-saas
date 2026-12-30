@@ -108,12 +108,15 @@ test('public legal pages render configured details safely and landing links to p
     assert.ok(html.includes('support@example.test'));
     assert.ok(!html.includes('<AEGIS & Co>'));
     if (path === '/cgv') {
+      assert.ok(html.includes('Starter :</strong> 21,99 €/mois.'));
       assert.ok(html.includes('pendant 3 mois, puis 59,99 €/mois sans engagement'));
       assert.ok(html.includes('pendant 3 mois, puis 189,00 €/mois sans engagement'));
     }
   }
   const planResponse = await fetch(`${baseUrl}/api/plans`);
   const { plans } = await planResponse.json();
+  assert.equal(plans.find(plan => plan.id === 'starter').priceLabel, '21,99 €/mois');
+  assert.equal(plans.find(plan => plan.id === 'starter').promoPriceLabel, undefined);
   assert.equal(plans.find(plan => plan.id === 'pro').priceLabel, '59,99 €/mois');
   assert.equal(plans.find(plan => plan.id === 'pro').promoPriceLabel, '49,99 €/mois');
   assert.equal(plans.find(plan => plan.id === 'agence').priceLabel, '189,00 €/mois');

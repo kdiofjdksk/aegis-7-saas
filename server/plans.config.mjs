@@ -18,11 +18,6 @@ export const plans = Object.freeze({
     name: 'Starter',
     monthlyPriceCents: 2199,
     priceLabel: '21,99 €/mois',
-    promoMonthlyPriceCents: 100,
-    promoPriceLabel: '1 €/mois',
-    promoDurationMonths: 3,
-    promoDiscountCents: 2099,
-    couponEnvironmentKey: 'STRIPE_COUPON_STARTER_3M',
     includedPerMonth: 5,
     effectiveUnitPrice: '4,40 €/dossier',
     draftsLifetime: null,
@@ -83,7 +78,7 @@ export function getPlanPriceId(planId, environment = process.env) {
 }
 
 export function getPlanCouponId(planId, environment = process.env) {
-  return plans[planId]?.couponEnvironmentKeys
+  return (plans[planId]?.couponEnvironmentKeys || [])
     .map(key => environment[key]?.trim())
     .find(Boolean) || '';
 }

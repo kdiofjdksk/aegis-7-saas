@@ -44,14 +44,18 @@ test('Price ID resolution follows the monthly-to-legacy fallback contract', () =
 });
 
 test('launch pricing exposes regular and three-month prices from the server plan catalog', () => {
+  assert.equal(plans.starter.monthlyPriceCents, 2199);
+  assert.equal(plans.starter.priceLabel, '21,99 €/mois');
+  assert.equal(plans.starter.promoPriceLabel, undefined);
+  assert.equal(getPlanCouponId('starter', { STRIPE_COUPON_STARTER_3M: 'must_not_apply' }), '');
   assert.deepEqual(
-    ['starter', 'pro', 'agence'].map(id => [
+    ['pro', 'agence'].map(id => [
       plans[id].monthlyPriceCents,
       plans[id].promoMonthlyPriceCents,
       plans[id].promoDurationMonths,
       plans[id].promoDiscountCents
     ]),
-    [[2199, 100, 3, 2099], [5999, 4999, 3, 1000], [18900, 12700, 3, 6200]]
+    [[5999, 4999, 3, 1000], [18900, 12700, 3, 6200]]
   );
   assert.equal(getPlanCouponId('pro', { STRIPE_COUPON_PRO_3M: ' coupon_pro ' }), 'coupon_pro');
   assert.equal(getPlanCouponId('agence', { STRIPE_COUPON_AGENCY_3M: 'coupon_agency' }), 'coupon_agency');

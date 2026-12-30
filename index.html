@@ -731,9 +731,9 @@
       </section>
       <section class="marketing-section" id="plans-preview" aria-labelledby="plansPreviewTitle">
         <h2 id="plansPreviewTitle">Une offre adaptée à votre volume.</h2>
-        <p class="marketing-section-intro">Offre de lancement pendant 3 mois, puis tarif mensuel sans engagement.</p>
+        <p class="marketing-section-intro">Offre de lancement Pro et Agence pendant 3 mois, puis tarif mensuel sans engagement.</p>
         <div class="marketing-plan-row">
-          <article data-marketing-plan="starter"><span>Starter</span><div class="marketing-price"><strong data-promo-price>1 €</strong></div><span class="marketing-promo-badge">Offre 3 mois</span><p class="marketing-promo-period" data-promo-period>pendant 3 mois, puis 21,99 €/mois sans engagement</p><p>5 dossiers complets</p></article>
+          <article data-marketing-plan="starter"><span>Starter</span><div class="marketing-price"><strong data-promo-price>21,99 €</strong></div><p>5 dossiers complets · tarif fixe</p></article>
           <article class="featured" data-marketing-plan="pro"><span>Pro · Recommandé</span><div class="marketing-price"><strong data-promo-price>49,99 €</strong><s data-regular-price>59,99 €</s></div><span class="marketing-promo-badge">Offre 3 mois</span><p class="marketing-promo-period" data-promo-period>pendant 3 mois, puis 59,99 €/mois sans engagement</p><p>25 dossiers complets</p></article>
           <article data-marketing-plan="agence"><span>Agence</span><div class="marketing-price"><strong data-promo-price>127,00 €</strong><s data-regular-price>189,00 €</s></div><span class="marketing-promo-badge">Offre 3 mois</span><p class="marketing-promo-period" data-promo-period>pendant 3 mois, puis 189,00 €/mois sans engagement</p><p>150 dossiers · jusqu’à 5 membres</p></article>
         </div>
@@ -1375,8 +1375,9 @@
         const { plans } = await response.json();
         for (const plan of plans) {
           const card = document.querySelector(`[data-marketing-plan="${plan.id}"]`);
-          if (!card || !plan.promoPriceLabel) continue;
-          card.querySelector('[data-promo-price]').textContent = plan.promoPriceLabel.replace(' €/mois', ' €');
+          if (!card) continue;
+          card.querySelector('[data-promo-price]').textContent = (plan.promoPriceLabel || plan.priceLabel).replace(' €/mois', ' €');
+          if (!plan.promoPriceLabel) continue;
           const regularPrice = card.querySelector('[data-regular-price]');
           if (regularPrice) regularPrice.textContent = plan.priceLabel;
           card.querySelector('.marketing-promo-badge').textContent = `Offre ${plan.promoDurationMonths} mois`;
