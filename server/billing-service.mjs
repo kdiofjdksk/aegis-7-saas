@@ -1,5 +1,5 @@
 import { randomUUID, timingSafeEqual } from 'node:crypto';
-import { findPlanByPriceId, getPlanPriceId, plans } from './plans.config.mjs';
+import { findPlanByPriceId, getPlanCouponId, getPlanPriceId, plans } from './plans.config.mjs';
 
 function httpError(message, status) {
   return Object.assign(new Error(message), { status, publicMessage: message });
@@ -106,6 +106,7 @@ export class BillingService {
     successUrl.searchParams.set('checkout', 'success');
     const cancelUrl = new URL('/pricing', appUrl);
     cancelUrl.searchParams.set('checkout', 'cancelled');
+    const coupon = getPlanCouponId(planId, this.environment);
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       line_items: [{ price, quantity: 1 }],
@@ -114,6 +115,9 @@ export class BillingService {
       subscription_data: { metadata },
       success_url: `${successUrl.toString()}&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: cancelUrl.toString(),
+      ...(coupon
+        ? { discounts: [{ coupon }] }
+        : { allow_promotion_codes: true }),
       ...(existing.rows[0]?.stripe_customer_id
         ? { customer: existing.rows[0].stripe_customer_id }
         : { customer_email: principal.email })

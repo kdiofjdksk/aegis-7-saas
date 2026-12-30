@@ -569,8 +569,12 @@
     .marketing-plan-row article.featured { border: 2px solid #0E1715; box-shadow: inset 0 3px #B6EF52; }
     .marketing-plan-row span, .marketing-plan-row strong { display: block; }
     .marketing-plan-row span { color: #53645D; font-size: 11px; }
-    .marketing-plan-row strong { margin-top: 12px; color: #0E1715; font: 26px var(--serif); font-variant-numeric: tabular-nums; }
+    .marketing-plan-row .marketing-price { display: flex; align-items: baseline; gap: 8px; margin-top: 12px; }
+    .marketing-plan-row .marketing-price strong { color: #0E1715; font: 26px var(--serif); font-variant-numeric: tabular-nums; }
+    .marketing-plan-row .marketing-price s { color: #84918B; font-size: 12px; }
     .marketing-plan-row small { margin-left: 4px; color: #64746E; font: 11px var(--sans); }
+    .marketing-promo-badge { display: inline-block !important; margin-top: 8px; padding: 4px 8px; border-radius: 999px; background: #EEF4F0; color: #1E5631 !important; font-size: 9px !important; font-weight: 700; }
+    .marketing-promo-period { margin: 6px 0 0; color: #53645D; font-size: 10px; line-height: 1.5; }
     .marketing-plan-row p { margin: 7px 0 0; color: #64746E; font-size: 10px; }
     .marketing-pricing-cta { margin-top: 15px; text-decoration: none; }
     .page-heading.cases-active .page-actions { display: none; }
@@ -727,11 +731,11 @@
       </section>
       <section class="marketing-section" id="plans-preview" aria-labelledby="plansPreviewTitle">
         <h2 id="plansPreviewTitle">Une offre adaptée à votre volume.</h2>
-        <p class="marketing-section-intro">Tarifs mensuels transparents. Consultez les quotas et conditions détaillées avant de choisir.</p>
+        <p class="marketing-section-intro">Offre de lancement pendant 3 mois, puis tarif mensuel sans engagement.</p>
         <div class="marketing-plan-row">
-          <article><span>Starter</span><strong>21,99 €<small>/ mois</small></strong><p>5 dossiers complets</p></article>
-          <article class="featured"><span>Pro · Recommandé</span><strong>49,99 €<small>/ mois</small></strong><p>25 dossiers complets</p></article>
-          <article><span>Agence</span><strong>127,00 €<small>/ mois</small></strong><p>150 dossiers · jusqu’à 5 membres</p></article>
+          <article data-marketing-plan="starter"><span>Starter</span><div class="marketing-price"><strong data-promo-price>1 €</strong></div><span class="marketing-promo-badge">Offre 3 mois</span><p class="marketing-promo-period" data-promo-period>pendant 3 mois, puis 21,99 €/mois sans engagement</p><p>5 dossiers complets</p></article>
+          <article class="featured" data-marketing-plan="pro"><span>Pro · Recommandé</span><div class="marketing-price"><strong data-promo-price>49,99 €</strong><s data-regular-price>59,99 €</s></div><span class="marketing-promo-badge">Offre 3 mois</span><p class="marketing-promo-period" data-promo-period>pendant 3 mois, puis 59,99 €/mois sans engagement</p><p>25 dossiers complets</p></article>
+          <article data-marketing-plan="agence"><span>Agence</span><div class="marketing-price"><strong data-promo-price>127,00 €</strong><s data-regular-price>189,00 €</s></div><span class="marketing-promo-badge">Offre 3 mois</span><p class="marketing-promo-period" data-promo-period>pendant 3 mois, puis 189,00 €/mois sans engagement</p><p>150 dossiers · jusqu’à 5 membres</p></article>
         </div>
         <a class="button-primary marketing-pricing-cta" href="/pricing">Comparer les offres →</a>
       </section>
@@ -1364,6 +1368,26 @@
       marketingHome.hidden = false;
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
+    async function syncMarketingPricing() {
+      try {
+        const response = await fetch('/api/plans');
+        if (!response.ok) throw new Error('Impossible de charger les tarifs à jour.');
+        const { plans } = await response.json();
+        for (const plan of plans) {
+          const card = document.querySelector(`[data-marketing-plan="${plan.id}"]`);
+          if (!card || !plan.promoPriceLabel) continue;
+          card.querySelector('[data-promo-price]').textContent = plan.promoPriceLabel.replace(' €/mois', ' €');
+          const regularPrice = card.querySelector('[data-regular-price]');
+          if (regularPrice) regularPrice.textContent = plan.priceLabel;
+          card.querySelector('.marketing-promo-badge').textContent = `Offre ${plan.promoDurationMonths} mois`;
+          card.querySelector('[data-promo-period]').textContent =
+            `pendant ${plan.promoDurationMonths} mois, puis ${plan.priceLabel} sans engagement`;
+        }
+      } catch (error) {
+        console.error('Échec de la synchronisation des tarifs marketing.', error);
+      }
+    }
+    if (location.pathname === '/') syncMarketingPricing();
     document.getElementById('openDemoTop').addEventListener('click', () => openWorkspace());
     document.getElementById('launchDemo').addEventListener('click', () => openWorkspace(true));
     document.getElementById('launchDemoFooter').addEventListener('click', () => openWorkspace(true));

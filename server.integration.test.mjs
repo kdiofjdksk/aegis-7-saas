@@ -107,7 +107,17 @@ test('public legal pages render configured details safely and landing links to p
     assert.ok(html.includes('1 rue &lt;du Test&gt;'));
     assert.ok(html.includes('support@example.test'));
     assert.ok(!html.includes('<AEGIS & Co>'));
+    if (path === '/cgv') {
+      assert.ok(html.includes('pendant 3 mois, puis 59,99 €/mois sans engagement'));
+      assert.ok(html.includes('pendant 3 mois, puis 189,00 €/mois sans engagement'));
+    }
   }
+  const planResponse = await fetch(`${baseUrl}/api/plans`);
+  const { plans } = await planResponse.json();
+  assert.equal(plans.find(plan => plan.id === 'pro').priceLabel, '59,99 €/mois');
+  assert.equal(plans.find(plan => plan.id === 'pro').promoPriceLabel, '49,99 €/mois');
+  assert.equal(plans.find(plan => plan.id === 'agence').priceLabel, '189,00 €/mois');
+  assert.equal(plans.find(plan => plan.id === 'agence').promoPriceLabel, '127,00 €/mois');
 });
 
 test('private billing tester can activate plans without Stripe, but other accounts cannot', async t => {

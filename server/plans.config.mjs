@@ -18,6 +18,11 @@ export const plans = Object.freeze({
     name: 'Starter',
     monthlyPriceCents: 2199,
     priceLabel: '21,99 €/mois',
+    promoMonthlyPriceCents: 100,
+    promoPriceLabel: '1 €/mois',
+    promoDurationMonths: 3,
+    promoDiscountCents: 2099,
+    couponEnvironmentKey: 'STRIPE_COUPON_STARTER_3M',
     includedPerMonth: 5,
     effectiveUnitPrice: '4,40 €/dossier',
     draftsLifetime: null,
@@ -31,10 +36,15 @@ export const plans = Object.freeze({
   pro: Object.freeze({
     id: 'pro',
     name: 'Pro',
-    monthlyPriceCents: 4999,
-    priceLabel: '49,99 €/mois',
+    monthlyPriceCents: 5999,
+    priceLabel: '59,99 €/mois',
+    promoMonthlyPriceCents: 4999,
+    promoPriceLabel: '49,99 €/mois',
+    promoDurationMonths: 3,
+    promoDiscountCents: 1000,
+    couponEnvironmentKeys: Object.freeze(['STRIPE_COUPON_PRO', 'STRIPE_COUPON_PRO_3M']),
     includedPerMonth: 25,
-    effectiveUnitPrice: '2,00 €/dossier',
+    effectiveUnitPrice: '2,40 €/dossier',
     draftsLifetime: null,
     fullExportsPerMonth: 25,
     members: 1,
@@ -47,17 +57,22 @@ export const plans = Object.freeze({
   agence: Object.freeze({
     id: 'agence',
     name: 'Agence',
-    monthlyPriceCents: 12700,
-    priceLabel: '127,00 €/mois',
+    monthlyPriceCents: 18900,
+    priceLabel: '189,00 €/mois',
+    promoMonthlyPriceCents: 12700,
+    promoPriceLabel: '127,00 €/mois',
+    promoDurationMonths: 3,
+    promoDiscountCents: 6200,
+    couponEnvironmentKeys: Object.freeze(['STRIPE_COUPON_SCALE', 'STRIPE_COUPON_AGENCY_3M']),
     includedPerMonth: 150,
-    effectiveUnitPrice: '0,85 €/dossier',
+    effectiveUnitPrice: '1,26 €/dossier',
     draftsLifetime: null,
     fullExportsPerMonth: 150,
     members: 5,
     multiWorkspace: true,
     whiteLabelPdf: true,
     gemini: true,
-    priceIdEnvironmentKeys: Object.freeze(['STRIPE_PRICE_AGENCY_MONTHLY', 'STRIPE_PRICE_AGENCY', 'STRIPE_PRICE_AGENCE'])
+    priceIdEnvironmentKeys: Object.freeze(['STRIPE_PRICE_AGENCY_MONTHLY', 'STRIPE_PRICE_SCALE', 'STRIPE_PRICE_AGENCY', 'STRIPE_PRICE_AGENCE'])
   })
 });
 
@@ -67,6 +82,12 @@ export function getPlanPriceId(planId, environment = process.env) {
   return plan.priceIdEnvironmentKeys.map(key => environment[key]?.trim()).find(Boolean) || '';
 }
 
+export function getPlanCouponId(planId, environment = process.env) {
+  return plans[planId]?.couponEnvironmentKeys
+    .map(key => environment[key]?.trim())
+    .find(Boolean) || '';
+}
+
 export function findPlanByPriceId(priceId, environment = process.env) {
   if (!priceId) return null;
   return Object.values(plans).find(plan => plan.id !== 'free'
@@ -74,5 +95,5 @@ export function findPlanByPriceId(priceId, environment = process.env) {
 }
 
 export function publicPlans() {
-  return Object.values(plans).map(({ priceIdEnvironmentKeys, ...plan }) => plan);
+  return Object.values(plans).map(({ priceIdEnvironmentKeys, couponEnvironmentKeys, ...plan }) => plan);
 }

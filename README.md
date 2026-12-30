@@ -43,11 +43,11 @@ En développement, configurez `DATABASE_URL` pour PostgreSQL si souhaité; sinon
 Les plans et quotas sont définis côté serveur dans `server/plans.config.mjs` :
 
 - Gratuit : 3 brouillons au total, 0 export complet par mois, moteur déterministe.
-- Starter : 5 dossiers complets par mois, 21,99 €/mois.
-- Pro : 25 dossiers complets par mois, 49,99 €/mois.
-- Agence : 150 dossiers complets par mois, 127,00 €/mois, jusqu’à 5 membres, espaces clients isolés et PDF personnalisé au nom de l’espace.
+- Starter : 5 dossiers complets par mois, offre de lancement à 1 €/mois pendant 3 mois, puis 21,99 €/mois.
+- Pro : 25 dossiers complets par mois, offre de lancement à 49,99 €/mois pendant 3 mois, puis 59,99 €/mois.
+- Agence : 150 dossiers complets par mois, offre de lancement à 127,00 €/mois pendant 3 mois, puis 189,00 €/mois, jusqu’à 5 membres, espaces clients isolés et PDF personnalisé au nom de l’espace.
 
-Pour activer les paiements, configurez `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, les Price IDs (`STRIPE_PRICE_STARTER_MONTHLY`, `STRIPE_PRICE_PRO_MONTHLY`, `STRIPE_PRICE_AGENCY_MONTHLY`; les noms historiques sont aussi pris en charge) et `PUBLIC_APP_URL`. Configurez dans Stripe le webhook `POST /api/webhooks/stripe` avec les événements Checkout, abonnement et facture pris en charge. La signature est vérifiée sur le corps brut et les événements sont idempotents. Sans clé Stripe, le serveur démarre normalement et les opérations de paiement répondent avec une erreur explicite de configuration.
+Pour activer les paiements, configurez `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, les Price IDs (`STRIPE_PRICE_STARTER_MONTHLY`, `STRIPE_PRICE_PRO_MONTHLY`, `STRIPE_PRICE_AGENCY_MONTHLY`; `STRIPE_PRICE_PRO` et `STRIPE_PRICE_SCALE` ainsi que les anciens alias restent pris en charge), les coupons Stripe (`STRIPE_COUPON_PRO`, `STRIPE_COUPON_SCALE`, `STRIPE_COUPON_STARTER_3M`; les anciens alias sont aussi pris en charge) et `PUBLIC_APP_URL`. Configurez dans Stripe le webhook `POST /api/webhooks/stripe` avec les événements Checkout, abonnement et facture pris en charge. La signature est vérifiée sur le corps brut et les événements sont idempotents. Sans clé Stripe, le serveur démarre normalement et les opérations de paiement répondent avec une erreur explicite de configuration.
 
 Pour un accès test privé sans paiement, configurez `BILLING_TESTER_EMAILS` (adresses séparées par des virgules) et `BILLING_TESTER_ACCESS_TOKEN` (secret aléatoire d’au moins 32 caractères) uniquement dans les variables privées Render. Le compte autorisé verra un contrôle de test sur `/pricing`; son code secret est demandé à chaque activation. Ne stockez ni l’adresse ni le secret dans le dépôt. Ce mode attribue les quotas du plan sélectionné sans créer d’abonnement Stripe; retirez ces variables après les essais. Les comptes déjà liés à Stripe ne peuvent pas utiliser ce remplacement.
 

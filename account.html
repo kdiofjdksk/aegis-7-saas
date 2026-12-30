@@ -157,6 +157,10 @@
     .plan-recommend-badge { align-self: flex-start; padding: 5px 9px; border-radius: 999px; background: #B6EF52; color: #0E1715; font-size: 9px; font-weight: 700; }
     .plan h2 { margin-top: 8px; }
     .plan-price { color: #0E1715; font: 26px var(--serif); font-variant-numeric: tabular-nums; }
+    .plan-price > strong { color: #0E1715; font: inherit; }
+    .plan-price > s { margin-left: 8px; color: #84918B; font: 14px var(--sans); }
+    .plan-promo-badge { align-self: flex-start; padding: 4px 8px; border-radius: 999px; background: #EEF4F0; color: #1E5631; font-size: 9px; font-weight: 700; }
+    .plan-promo-period { margin: -7px 0 0; color: #53645D; font-size: 10px; line-height: 1.5; }
     .plan-detail { color: #64746E; font-size: 11px; line-height: 1.6; min-height: 42px; }
     .plan .primary, .plan .secondary { width: 100%; margin-top: auto; }
     .free-plan-banner { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 15px 18px; margin-top: 14px; border: 1px solid #E6EAE7; border-radius: 12px; background: #EEF3EF; color: #53645D; font-size: 11px; }
@@ -401,11 +405,28 @@
         }
         const price = document.createElement('div');
         price.className = 'plan-price';
-        price.textContent = plan.priceLabel;
+        const promoPrice = document.createElement('strong');
+        promoPrice.textContent = plan.promoPriceLabel || plan.priceLabel;
+        price.append(promoPrice);
+        if (plan.promoPriceLabel) {
+          if (plan.id !== 'starter') {
+            const regularPrice = document.createElement('s');
+            regularPrice.textContent = plan.priceLabel;
+            price.append(regularPrice);
+          }
+          const promoBadge = document.createElement('span');
+          promoBadge.className = 'plan-promo-badge';
+          promoBadge.textContent = `Offre ${plan.promoDurationMonths} mois`;
+          const promoPeriod = document.createElement('p');
+          promoPeriod.className = 'plan-promo-period';
+          promoPeriod.textContent = `pendant ${plan.promoDurationMonths} mois, puis ${plan.priceLabel} sans engagement`;
+          card.append(promoBadge, name, price, promoPeriod);
+        }
         const detail = document.createElement('p');
         detail.className = 'plan-detail';
         detail.textContent = `${plan.includedPerMonth} dossiers complets par mois · ${plan.effectiveUnitPrice}${plan.id === 'agence' ? ' · jusqu’à 5 membres · espaces clients isolés · PDF personnalisé au nom de l’espace' : ''}`;
-        card.append(name, price, detail);
+        if (!plan.promoPriceLabel) card.append(name, price);
+        card.append(detail);
         const button = document.createElement('button');
         button.className = currentPlan === plan.id ? 'secondary' : 'primary';
         button.type = 'button';

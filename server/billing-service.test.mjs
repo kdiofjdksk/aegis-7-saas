@@ -3,7 +3,7 @@ import test from 'node:test';
 import { AuthService } from './auth-service.mjs';
 import { BillingService } from './billing-service.mjs';
 import { Database } from './database.mjs';
-import { getPlanPriceId } from './plans.config.mjs';
+import { getPlanCouponId, getPlanPriceId, plans, publicPlans } from './plans.config.mjs';
 
 async function setup(t, environment = {}) {
   const database = await Database.open({ sqlitePath: ':memory:', nodeEnv: 'test' });
@@ -36,9 +36,29 @@ test('Price ID resolution follows the monthly-to-legacy fallback contract', () =
   }), 'price_pro_monthly');
   assert.equal(getPlanPriceId('agence', {
     STRIPE_PRICE_AGENCY_MONTHLY: '',
+    STRIPE_PRICE_SCALE: 'price_scale',
     STRIPE_PRICE_AGENCY: '',
     STRIPE_PRICE_AGENCE: 'price_agence_legacy'
-  }), 'price_agence_legacy');
+  }), 'price_scale');
+  assert.equal(getPlanPriceId('pro', { STRIPE_PRICE_PRO: 'price_pro_legacy' }), 'price_pro_legacy');
+});
+
+test('launch pricing exposes regular and three-month prices from the server plan catalog', () => {
+  assert.deepEqual(
+    ['starter', 'pro', 'agence'].map(id => [
+      plans[id].monthlyPriceCents,
+      plans[id].promoMonthlyPriceCents,
+      plans[id].promoDurationMonths,
+      plans[id].promoDiscountCents
+    ]),
+    [[2199, 100, 3, 2099], [5999, 4999, 3, 1000], [18900, 12700, 3, 6200]]
+  );
+  assert.equal(getPlanCouponId('pro', { STRIPE_COUPON_PRO_3M: ' coupon_pro ' }), 'coupon_pro');
+  assert.equal(getPlanCouponId('agence', { STRIPE_COUPON_AGENCY_3M: 'coupon_agency' }), 'coupon_agency');
+  assert.equal(getPlanCouponId('pro', { STRIPE_COUPON_PRO: 'coupon_pro' }), 'coupon_pro');
+  assert.equal(getPlanCouponId('agence', { STRIPE_COUPON_SCALE: 'coupon_scale' }), 'coupon_scale');
+  assert.equal(publicPlans().find(plan => plan.id === 'pro').promoPriceLabel, '49,99 â‚¬/mois');
+  assert.equal(Object.hasOwn(publicPlans().find(plan => plan.id === 'pro'), 'couponEnvironmentKey'), false);
 });
 
 test('Free draft quota is lifetime-limited and paid dossier/export quotas are atomic', async t => {
@@ -102,6 +122,8 @@ test('checkout uses the configured price and verification rejects another userâ€
     url: 'https://checkout.stripe.test/session'
   });
   assert.equal(checkoutParameters.line_items[0].price, 'price_pro_test');
+  assert.equal(checkoutParameters.allow_promotion_codes, true);
+  assert.equal(checkoutParameters.discounts, undefined);
   assert.equal(checkoutParameters.subscription_data.metadata.workspace_id, principal.billingWorkspaceId);
   assert.match(checkoutParameters.success_url, /session_id=\{CHECKOUT_SESSION_ID\}$/);
   await assert.rejects(
@@ -115,6 +137,35 @@ test('checkout uses the configured price and verification rejects another userâ€
   assert.deepEqual(await billing.portal(principal, 'https://app.example.test/account'), {
     url: 'https://billing.stripe.test/cus_checkout_test'
   });
+});
+
+test('checkout applies the configured coupon instead of enabling promotion codes', async t => {
+  const { database, principal } = await setup(t);
+  const captured = [];
+  const stripe = {
+    checkout: { sessions: { create: async parameters => {
+      captured.push(parameters);
+      return { url: 'https://checkout.stripe.test/session' };
+    } } }
+  };
+  const billing = new BillingService({
+    database,
+    stripe,
+    environment: {
+      STRIPE_PRICE_PRO: 'price_pro_test',
+      STRIPE_COUPON_PRO: 'coupon_pro_test',
+      STRIPE_PRICE_SCALE: 'price_scale_test',
+      STRIPE_COUPON_SCALE: 'coupon_scale_test'
+    }
+  });
+  await billing.checkout('pro', principal, 'https://app.example.test');
+  assert.deepEqual(captured[0].discounts, [{ coupon: 'coupon_pro_test' }]);
+  assert.equal(Object.hasOwn(captured[0], 'allow_promotion_codes'), false);
+  assert.equal(captured[0].line_items[0].price, 'price_pro_test');
+  await billing.checkout('agence', principal, 'https://app.example.test');
+  assert.deepEqual(captured[1].discounts, [{ coupon: 'coupon_scale_test' }]);
+  assert.equal(captured[1].line_items[0].price, 'price_scale_test');
+  assert.equal(Object.hasOwn(captured[1], 'allow_promotion_codes'), false);
 });
 
 test('Stripe events are recorded idempotently and invoice payment resets monthly usage once', async t => {
